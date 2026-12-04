@@ -1,6 +1,85 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-04",
-  "worlds": [],
+  "worlds": [
+    {
+      "id": "alpine-timber-lodge",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "云杉雪顶木屋驿站",
+        "en": "Spruce Peak Alpine Lodge"
+      },
+      "summary": {
+        "zh": "雪山原木双层木屋、跨谷红色登山缆车、冰蓝雪溪拱桥、露天雪松温泉池、窑烤烘焙屋与观星篝火广场，开箱即住。",
+        "en": "Snowy Nordic timber chalet with a red alpine cable car, stone creek bridge, steaming cedar hot spring, brick bakery, and stargazing campfire."
+      },
+      "cover": "covers/alpine-timber-lodge.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/alpine-timber-lodge.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/alpine-timber-lodge.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/alpine-timber-lodge.zip"
+      ],
+      "sizeBytes": 331853,
+      "sha256": "7e1a6092335397cd4c672cec8149a53c9b21ce6c6ecad3a79b365d30f12a4f13",
+      "spotCount": 22,
+      "plotCount": 0,
+      "districtCount": 3,
+      "liveable": true,
+      "hasScripts": true
+    },
+    {
+      "id": "emerald-conservatory",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "翡翠穹顶植物园宅邸",
+        "en": "Emerald Glasshouse Manor"
+      },
+      "summary": {
+        "zh": "维多利亚红砖宅邸、翡翠铸铁玻璃穹顶棕榈花房、壁炉藏书馆、铜穹观星塔、睡莲池铁艺拱桥与水车草药亭，开箱即住。",
+        "en": "Victorian brick manor connected to an emerald glasshouse conservatory, fireplace library, copper observatory, lily pond bridge, and waterwheel apothecary."
+      },
+      "cover": "covers/emerald-conservatory.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/emerald-conservatory.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/emerald-conservatory.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/emerald-conservatory.zip"
+      ],
+      "sizeBytes": 308454,
+      "sha256": "b6f52ae1c7238a718641e3fd14ec7117d70f572e42661c5ed5c49d93b4df0098",
+      "spotCount": 23,
+      "plotCount": 0,
+      "districtCount": 3,
+      "liveable": true,
+      "hasScripts": true
+    },
+    {
+      "id": "saffron-courtyard",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "藏红花悬崖庭院",
+        "en": "Saffron Cliff Courtyard"
+      },
+      "summary": {
+        "zh": "三层错落爱琴海蓝白悬崖宅邸、三角梅观星花棚、青黄马赛克八角喷泉庭院、暖窑陶坊茶馆与海湾木帆船码头，开箱即住。",
+        "en": "Three-tiered cliffside courtyard with a white-and-blue villa, bougainvillea pergola, mosaic fountain plaza, pottery studio, tea house, and harbor sailboat."
+      },
+      "cover": "covers/saffron-courtyard.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/saffron-courtyard.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/saffron-courtyard.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/saffron-courtyard.zip"
+      ],
+      "sizeBytes": 305947,
+      "sha256": "408abf841dc51c21c254dcde867180871820ffc077f3012cc754ca4798ec762b",
+      "spotCount": 21,
+      "plotCount": 0,
+      "districtCount": 3,
+      "liveable": true,
+      "hasScripts": true
+    }
+  ],
   "scenes": []
 }
