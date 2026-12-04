@@ -32,11 +32,13 @@ import {
   DEFAULT_PACK_CATALOG_URL,
   downloadRemoteCatalogZip,
   fetchRemotePackCatalog,
+  hydrateRemoteCatalogCovers,
   readBundledStarterCatalog,
   readBundledStarterZip,
   resolveDefaultStarterPacksDir,
   type CatalogPackKind,
   type PackCatalogResult,
+  type RemoteCoverCacheEntry,
   type SceneCatalogItem,
   type SceneCatalogResult,
 } from './scene-catalog.ts'
@@ -321,6 +323,7 @@ export class HouseWorld implements World {
   private readonly starterPacksDir: string
   private cachedRemoteCatalog: SceneCatalogItem[] = []
   private cachedRemoteWorldCatalog: SceneCatalogItem[] = []
+  private readonly remoteCoverCache = new Map<string, RemoteCoverCacheEntry>()
   private readonly fetchImpl?: typeof fetch
   private pendingAmbient: AmbientNote | null = null
   private inFlightAmbient: InFlightAmbient | null = null
@@ -864,7 +867,7 @@ export class HouseWorld implements World {
         }
         let item = this.cachedRemoteCatalog.find(p => p.id === id)
         if (!item) {
-          const refreshed = await this.sceneCatalogState(language)
+          const refreshed = await this.sceneCatalogState(language, false)
           item = refreshed.remote.find(p => p.id === id)
         }
         if (!item) throw new Error(`在线目录中找不到场景包「${id}」`)
@@ -995,7 +998,7 @@ export class HouseWorld implements World {
           const id = worldIdArg(input.id)
           let item = this.cachedRemoteWorldCatalog.find(p => p.id === id)
           if (!item) {
-            const refreshed = await this.packCatalogState(language)
+            const refreshed = await this.packCatalogState(language, false)
             item = refreshed.worlds.find(p => p.id === id)
           }
           if (!item) throw new Error(`在线资源库中找不到世界「${id}」`)
@@ -1016,7 +1019,7 @@ export class HouseWorld implements World {
         }
         let item = this.cachedRemoteCatalog.find(p => p.id === id)
         if (!item) {
-          const refreshed = await this.packCatalogState(language)
+          const refreshed = await this.packCatalogState(language, false)
           item = refreshed.scenes.find(p => p.id === id)
         }
         if (!item) throw new Error(`在线资源库中找不到房子「${id}」`)
@@ -1218,7 +1221,7 @@ export class HouseWorld implements World {
     return { url: DEFAULT_PACK_CATALOG_URL.trim(), mirrors: DEFAULT_PACK_CATALOG_MIRRORS }
   }
 
-  private async packCatalogState(language?: Language): Promise<PackCatalogResult> {
+  private async packCatalogState(language?: Language, inlineCovers = true): Promise<PackCatalogResult> {
     const { scenes } = scanScenes(this.sceneScanOptions())
     const installedSceneIds = new Set(scenes.map(s => s.id))
     const { records } = discoverWorldPackRecords(this.worldScanOptions())
@@ -1230,20 +1233,55 @@ export class HouseWorld implements World {
       this.cachedRemoteWorldCatalog = []
       return { bundled, worlds: [], scenes: [], remote: [], remoteConfigured: false, remoteError: null }
     }
-    const { worlds, scenes: remoteScenes, error } = await fetchRemotePackCatalog(
+    const fetchImpl = this.fetchImpl ?? fetch
+    const { worlds: rawWorlds, scenes: rawScenes, error } = await fetchRemotePackCatalog(
       remoteUrl,
       { scenes: installedSceneIds, worlds: installedWorldIds },
       language,
-      this.fetchImpl ?? fetch,
+      fetchImpl,
       mirrors,
     )
+    let worlds = rawWorlds
+    let remoteScenes = rawScenes
+    if (inlineCovers && (rawWorlds.length || rawScenes.length)) {
+      const worldFallbackThumbs = new Map<string, string>()
+      if (rawWorlds.length) {
+        const wantedWorlds = new Set(rawWorlds.map(w => w.id))
+        for (const record of records) {
+          if (!wantedWorlds.has(record.manifest.id)) continue
+          const thumb = worldThumbnail(record, WORLD_THUMB_MAX)
+          if (thumb) worldFallbackThumbs.set(record.manifest.id, thumb)
+        }
+      }
+      const sceneFallbackThumbs = new Map<string, string>()
+      if (rawScenes.length) {
+        const wantedScenes = new Set(rawScenes.map(s => s.id))
+        for (const scene of scenes) {
+          if (!wantedScenes.has(scene.id)) continue
+          const thumb = sceneThumbnail(scene, THUMB_MAX)
+          if (thumb && thumb.length < THUMB_MAX) sceneFallbackThumbs.set(scene.id, thumb)
+        }
+      }
+      ;[worlds, remoteScenes] = await Promise.all([
+        hydrateRemoteCatalogCovers(rawWorlds, {
+          fetchImpl,
+          cache: this.remoteCoverCache,
+          fallbackThumbs: worldFallbackThumbs,
+        }),
+        hydrateRemoteCatalogCovers(rawScenes, {
+          fetchImpl,
+          cache: this.remoteCoverCache,
+          fallbackThumbs: sceneFallbackThumbs,
+        }),
+      ])
+    }
     this.cachedRemoteCatalog = remoteScenes
     this.cachedRemoteWorldCatalog = worlds
     return { bundled, worlds, scenes: remoteScenes, remote: remoteScenes, remoteConfigured: true, remoteError: error }
   }
 
-  private async sceneCatalogState(language?: Language): Promise<SceneCatalogResult> {
-    const cat = await this.packCatalogState(language)
+  private async sceneCatalogState(language?: Language, inlineCovers = true): Promise<SceneCatalogResult> {
+    const cat = await this.packCatalogState(language, inlineCovers)
     return {
       bundled: cat.bundled,
       remote: cat.remote,
@@ -1411,6 +1449,7 @@ export class HouseWorld implements World {
 
   async stop(): Promise<void> {
     this.lookCapture?.abort()
+    this.remoteCoverCache.clear()
     this.sceneImporter.dispose()
     this.worldImporter.dispose()
     this.stopWatchingPosture?.()

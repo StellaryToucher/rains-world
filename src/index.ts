@@ -2,12 +2,16 @@
 export { HOUSE as default, createHouseWorld, HOUSE_CONFIG_GROUP, houseConfigGroups } from './definition.ts'
 export { HOUSE_DEFAULTS, WORLD_THEME_ID_RE, normalizeWorldMapThemeId, type HouseConfigSection, type WorldMapThemeId } from './config.ts'
 export {
+  detectRasterImageMime,
   downloadRemoteCatalogZip,
+  fetchRemoteCoverDataUrl,
   fetchRemoteSceneCatalog,
+  hydrateRemoteCatalogCovers,
   isAllowedCatalogUrl,
   readBundledStarterCatalog,
   readBundledStarterZip,
   resolveDefaultStarterPacksDir,
+  type RemoteCoverCacheEntry,
   type SceneCatalogItem,
   type SceneCatalogResult,
 } from './scene-catalog.ts'

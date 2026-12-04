@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-house",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "雨的世界（Rain's World）· 把你的桌宠伙伴带进「雨岸微缩町」3D 运河街区一起居住，支持室内剖视与第一人称散步。A cozy 3D world where your companion lives in Rainshore Town with cutaway interiors and first-person exploration.",
   "license": "MIT",
@@ -42,7 +42,7 @@
         "description": "Bring your Coopanion character and outfits into Rainshore Town, a cozy 3D canal-side miniature town.\n\n- **Ready-to-live 3D neighborhood**: Ships with Rainshore Town built in — featuring a two-story Japanese-style home, outdoor cypress bath, glass conservatory, stone arch bridge, 24h shop, two-story vinyl cafe, and glowing tram.\n- **Smart cutaway & atmosphere**: Auto-focuses on your companion and cleanly opens the building they are in; switch anytime between smart cutaway, full exterior, whole-town cutaway, floors, time of day, and light rain.\n- **First-person walking & live chat**: Step inside in first person (WASD) to cross the bridge, visit every room, and chat face-to-face with your companion right inside the 3D view.\n- **Desktop Pet sync & autonomous living**: When enabled, your companion roams 24 spots, changes outfits, shows 3D bubbles, mirrors Desktop Pet sit/sleep/wake postures, and can capture live views of their surroundings.\n- **Expandable worlds & houses**: Drop any local world or house .zip into the unified Worlds & Houses panel for automatic detection and installation. Additional themed worlds and larger city worlds shown in the gallery will roll out progressively as expansion packs.\n\nAll companion data stays local, with an optional view-only mode in settings."
       }
     },
-    "icon": "assets/icon.svg",
+    "icon": "assets/icon.png",
     "screenshots": [
       "assets/screenshots/01-rainshore-dusk.webp",
       "assets/screenshots/02-rainshore-cutaway.webp",

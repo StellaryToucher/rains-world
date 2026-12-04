@@ -46,6 +46,7 @@ export interface SceneCatalogItem {
   districtCount?: number
   liveable?: boolean
   thumbUrl: string | null
+  thumbFallbackUrls?: string[]
   source: 'bundled' | 'remote'
   installed: boolean
   sha256?: string
@@ -73,10 +74,20 @@ const MIME_BY_EXT: Record<string, string> = {
 }
 
 const FETCH_CATALOG_TIMEOUT_MS = 8_000
+const FETCH_COVER_TIMEOUT_MS = 8_000
 const FETCH_PACK_TIMEOUT_MS = 45_000
 const MAX_CATALOG_BYTES = 512 * 1024
+const MAX_COVER_BYTES = 1024 * 1024
+const COVER_CACHE_TTL_MS = 30 * 60_000
+const COVER_CACHE_MAX_ENTRIES = 64
+const COVER_FETCH_CONCURRENCY = 4
 const SHA256_RE = /^[a-f0-9]{64}$/i
 const CATALOG_ID_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i
+
+export interface RemoteCoverCacheEntry {
+  dataUrl: string
+  fetchedAt: number
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -254,6 +265,7 @@ function parseRemoteEntry(
   installedIds: ReadonlySet<string>,
   seen: Set<string>,
   language?: Language,
+  fallbackBases: readonly string[] = [],
 ): SceneCatalogItem | null {
   if (!isObj(entry) || !nonEmpty(entry.id)) return null
   const kind: CatalogPackKind = entry.kind === 'world' ? 'world' : entry.kind === 'scene' ? 'scene' : defaultKind
@@ -278,6 +290,13 @@ function parseRemoteEntry(
   seen.add(dedupKey)
   const thumbRaw = nonEmpty(entry.cover) ? entry.cover.trim() : nonEmpty(entry.thumbUrl) ? entry.thumbUrl.trim() : ''
   const thumbUrl = thumbRaw ? resolveRemoteUrl(thumbRaw, baseUrl) : null
+  const thumbFallbackUrls: string[] = []
+  if (thumbRaw && !/^https?:\/\//i.test(thumbRaw)) {
+    for (const altBase of fallbackBases) {
+      const alt = resolveRemoteUrl(thumbRaw, altBase)
+      if (alt && alt !== thumbUrl && !thumbFallbackUrls.includes(alt)) thumbFallbackUrls.push(alt)
+    }
+  }
   const sha256 = nonEmpty(entry.sha256) && SHA256_RE.test(entry.sha256.trim()) ? entry.sha256.trim().toLowerCase() : undefined
   const spotCount = Number.isFinite(Number(entry.spotCount)) ? Math.max(0, Math.round(Number(entry.spotCount))) : undefined
   const roomCount = Number.isFinite(Number(entry.roomCount)) ? Math.max(0, Math.round(Number(entry.roomCount))) : undefined
@@ -298,6 +317,7 @@ function parseRemoteEntry(
     ...(districtCount !== undefined ? { districtCount } : {}),
     ...(kind === 'world' ? { liveable } : {}),
     thumbUrl,
+    ...(thumbFallbackUrls.length ? { thumbFallbackUrls } : {}),
     source: 'remote',
     installed: installedIds.has(id),
     ...(sha256 ? { sha256 } : {}),
@@ -350,23 +370,24 @@ export async function fetchRemotePackCatalog(
       const worlds: SceneCatalogItem[] = []
       const scenes: SceneCatalogItem[] = []
       const seen = new Set<string>()
+      const altBases = candidateUrls.filter(u => u !== targetUrl)
 
       if (Array.isArray(raw.worlds)) {
         for (const entry of raw.worlds) {
-          const item = parseRemoteEntry(entry, 'world', targetUrl, installed.worlds, seen, language)
+          const item = parseRemoteEntry(entry, 'world', targetUrl, installed.worlds, seen, language, altBases)
           if (item) worlds.push(item)
         }
       }
       if (Array.isArray(raw.scenes)) {
         for (const entry of raw.scenes) {
-          const item = parseRemoteEntry(entry, 'scene', targetUrl, installed.scenes, seen, language)
+          const item = parseRemoteEntry(entry, 'scene', targetUrl, installed.scenes, seen, language, altBases)
           if (item) scenes.push(item)
         }
       }
       if (Array.isArray(raw.packs)) {
         for (const entry of raw.packs) {
           const isWorld = isObj(entry) && entry.kind === 'world'
-          const item = parseRemoteEntry(entry, isWorld ? 'world' : 'scene', targetUrl, isWorld ? installed.worlds : installed.scenes, seen, language)
+          const item = parseRemoteEntry(entry, isWorld ? 'world' : 'scene', targetUrl, isWorld ? installed.worlds : installed.scenes, seen, language, altBases)
           if (!item) continue
           if (item.kind === 'world') worlds.push(item)
           else scenes.push(item)
@@ -399,6 +420,125 @@ export async function fetchRemoteSceneCatalog(
     fetchImpl,
   )
   return { items: scenes, error }
+}
+
+export function detectRasterImageMime(bytes: Uint8Array): string | null {
+  if (bytes.byteLength >= 8
+    && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+    && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+    return 'image/png'
+  }
+  if (bytes.byteLength >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'image/jpeg'
+  }
+  if (bytes.byteLength >= 12
+    && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+    && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    return 'image/webp'
+  }
+  if (bytes.byteLength >= 6
+    && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38
+    && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61) {
+    return 'image/gif'
+  }
+  if (bytes.byteLength >= 12
+    && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70
+    && bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69
+    && (bytes[11] === 0x66 || bytes[11] === 0x73)) {
+    return 'image/avif'
+  }
+  return null
+}
+
+function setBoundedCoverCache(
+  cache: Map<string, RemoteCoverCacheEntry>,
+  key: string,
+  entry: RemoteCoverCacheEntry,
+): void {
+  if (cache.has(key)) cache.delete(key)
+  else if (cache.size >= COVER_CACHE_MAX_ENTRIES) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined) cache.delete(oldest)
+  }
+  cache.set(key, entry)
+}
+
+export async function fetchRemoteCoverDataUrl(
+  urls: readonly string[],
+  fetchImpl: typeof fetch = fetch,
+  cache?: Map<string, RemoteCoverCacheEntry>,
+  now = Date.now(),
+): Promise<string | null> {
+  const candidates = urls.filter(isAllowedCatalogUrl)
+  if (!candidates.length) return null
+  if (cache) {
+    for (const url of candidates) {
+      const hit = cache.get(url)
+      if (hit && now - hit.fetchedAt < COVER_CACHE_TTL_MS) return hit.dataUrl
+    }
+  }
+  for (const url of candidates) {
+    try {
+      const res = await fetchImpl(url, {
+        headers: { Accept: 'image/webp,image/png,image/jpeg,image/*;q=0.8' },
+        signal: AbortSignal.timeout(FETCH_COVER_TIMEOUT_MS),
+      })
+      if (!res.ok) continue
+      const bytes = await readResponseWithLimit(res, MAX_COVER_BYTES)
+      const mime = detectRasterImageMime(bytes)
+      if (!mime) continue
+      const dataUrl = `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`
+      if (cache) {
+        const entry: RemoteCoverCacheEntry = { dataUrl, fetchedAt: now }
+        setBoundedCoverCache(cache, candidates[0]!, entry)
+        if (url !== candidates[0]) setBoundedCoverCache(cache, url, entry)
+      }
+      return dataUrl
+    } catch {
+      /* Try next mirror or fall back gracefully. */
+    }
+  }
+  return null
+}
+
+export async function hydrateRemoteCatalogCovers(
+  items: readonly SceneCatalogItem[],
+  options: {
+    fetchImpl?: typeof fetch
+    cache?: Map<string, RemoteCoverCacheEntry>
+    fallbackThumbs?: ReadonlyMap<string, string>
+    now?: number
+  } = {},
+): Promise<SceneCatalogItem[]> {
+  if (!items.length) return []
+  const fetchImpl = options.fetchImpl ?? fetch
+  const now = options.now ?? Date.now()
+  const out = new Array<SceneCatalogItem>(items.length)
+  let cursor = 0
+
+  const worker = async () => {
+    while (cursor < items.length) {
+      const idx = cursor++
+      const item = items[idx]!
+      const { thumbFallbackUrls, ...clean } = item
+      if (!item.thumbUrl || item.thumbUrl.startsWith('data:')) {
+        out[idx] = clean
+        continue
+      }
+      const candidates = [item.thumbUrl, ...(thumbFallbackUrls ?? [])]
+      const dataUrl = await fetchRemoteCoverDataUrl(candidates, fetchImpl, options.cache, now)
+      if (dataUrl) {
+        out[idx] = { ...clean, thumbUrl: dataUrl }
+      } else {
+        const localFallback = options.fallbackThumbs?.get(item.id)
+        out[idx] = localFallback ? { ...clean, thumbUrl: localFallback } : clean
+      }
+    }
+  }
+
+  const workers = Math.min(COVER_FETCH_CONCURRENCY, items.length)
+  await Promise.all(Array.from({ length: workers }, () => worker()))
+  return out
 }
 
 export async function downloadRemoteCatalogZip(

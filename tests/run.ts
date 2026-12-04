@@ -7246,7 +7246,9 @@ test('2D WebGL2 depth mask occlusion, world-spot floating bubble, and liveable w
 
 test('v0.5.0 release contract: rainshore-town default, merged library panel, auto-detect import, dual catalog, migration and onboarding', async () => {
   const pkg = JSON.parse(readFileSync(join(resolve(WEB_DIR, '..'), 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '0.5.0')
+  assert.match(pkg.version, /^(?:0\.[5-9]|[1-9]\d*\.\d+)\.\d+/)
+  assert.ok(readFileSync(join(resolve(WEB_DIR, '..'), 'CHANGELOG.md'), 'utf8').includes(`## ${pkg.version}`))
+  assert.ok(typeof pkg.cortico.icon === 'string' && existsSync(join(resolve(WEB_DIR, '..'), pkg.cortico.icon)))
   assert.deepEqual(pkg.cortico.tags, ['companion', 'experimental'])
   assert.ok(!pkg.files.includes('creator-kit') && !pkg.files.includes('docs'))
   assert.equal(HOUSE_DEFAULTS.defaultMapTheme, 'rainshore-town')
@@ -8376,4 +8378,104 @@ test('v0.5.0 在线世界货架：默认指向 StellaryToucher/rains-world 并�
     res.worlds[0]!.thumbUrl,
     'https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@main/catalog/covers/alpine-lodge.webp',
   )
+})
+
+test('v0.5.1 在线资源库封面后台代拉内嵌：绕开 Coopanion CSP 外链拦截并支持镜像回退与缓存', async () => {
+  const {
+    detectRasterImageMime,
+    fetchRemoteCoverDataUrl,
+  } = await import('../src/scene-catalog.ts')
+
+  assert.equal(detectRasterImageMime(chatPng), 'image/png')
+  assert.equal(detectRasterImageMime(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null)
+  assert.equal(detectRasterImageMime(Buffer.from('<html>blocked</html>')), null)
+
+  const coverRequests: string[] = []
+  const mockFetch = (async (input: string | URL) => {
+    const url = String(input)
+    if (url.endsWith('/catalog.json')) {
+      return new Response(JSON.stringify({
+        schemaVersion: 1,
+        worlds: [
+          {
+            id: 'alpine-timber-lodge',
+            kind: 'world',
+            name: { zh: '云杉雪顶木屋驿站', en: 'Spruce Peak Alpine Lodge' },
+            summary: { zh: '雪山木屋', en: 'Alpine chalet' },
+            cover: 'covers/alpine-timber-lodge.png',
+            url: 'https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/alpine-timber-lodge.zip',
+            sizeBytes: 331853,
+            spotCount: 22,
+            plotCount: 0,
+          },
+          {
+            id: 'bad-svg-cover',
+            kind: 'world',
+            name: { zh: '无效封面测试', en: 'Bad Cover Test' },
+            summary: { zh: '测试', en: 'Test' },
+            cover: 'covers/bad.svg',
+            url: 'https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/bad.zip',
+            sizeBytes: 100,
+            spotCount: 1,
+            plotCount: 0,
+          },
+        ],
+        scenes: [],
+      }), { status: 200, headers: { 'content-type': 'application/json' } })
+    }
+    coverRequests.push(url)
+    if (url.includes('bad.svg')) {
+      return new Response('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', {
+        status: 200,
+        headers: { 'content-type': 'image/svg+xml' },
+      })
+    }
+    if (url.includes('raw.githubusercontent.com')) {
+      return new Response('<html>proxy error</html>', { status: 200, headers: { 'content-type': 'text/html' } })
+    }
+    return new Response(chatPng, { status: 200, headers: { 'content-type': 'image/png' } })
+  }) as unknown as typeof fetch
+
+  // Direct cover helper rejects SVG and falls back across mirrors
+  const svgResult = await fetchRemoteCoverDataUrl(['https://example.com/bad.svg'], mockFetch)
+  assert.equal(svgResult, null)
+
+  const dataDir = mkdtempSync(join(tmpdir(), 'house-catalog-cover-'))
+  const world = new HouseWorld({
+    cfg: makeCfg({ houseDir: WEB_DIR }),
+    dataDir,
+    timezone: TZ,
+    botName: '测试伙伴',
+    fetchImpl: mockFetch,
+  })
+  try {
+    coverRequests.length = 0
+    const invoke = world.webUi('zh').invoke!
+    const first = await invoke('library', 'catalog', []) as {
+      worlds: Array<{ id: string; thumbUrl: string | null; thumbFallbackUrls?: string[] }>
+      remoteError: string | null
+    }
+    assert.equal(first.remoteError, null)
+    const alpine = first.worlds.find(w => w.id === 'alpine-timber-lodge')!
+    assert.equal(alpine.thumbUrl, `data:image/png;base64,${chatPng.toString('base64')}`)
+    assert.equal(alpine.thumbFallbackUrls, undefined)
+    assert.ok(coverRequests.some(u => u.includes('raw.githubusercontent.com') && u.endsWith('alpine-timber-lodge.png')))
+    assert.ok(coverRequests.some(u => u.includes('cdn.jsdelivr.net') && u.endsWith('alpine-timber-lodge.png')))
+
+    // SVG cover is never turned into a data:image/svg+xml URL
+    const bad = first.worlds.find(w => w.id === 'bad-svg-cover')!
+    assert.ok(!bad.thumbUrl?.startsWith('data:'))
+
+    // Second catalog call serves the cached alpine cover without re-fetching it
+    const beforeSecond = coverRequests.filter(u => u.endsWith('alpine-timber-lodge.png')).length
+    const second = await invoke('library', 'catalog', []) as {
+      worlds: Array<{ id: string; thumbUrl: string | null }>
+    }
+    assert.equal(second.worlds.find(w => w.id === 'alpine-timber-lodge')?.thumbUrl, alpine.thumbUrl)
+    const afterSecond = coverRequests.filter(u => u.endsWith('alpine-timber-lodge.png')).length
+    assert.equal(afterSecond, beforeSecond)
+  } finally {
+    await world.stop()
+    rmSync(dataDir, { recursive: true, force: true })
+  }
 })
