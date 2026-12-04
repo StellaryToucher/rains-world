@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "cozy-study",
+  "name": {
+    "zh": "暖木书房",
+    "en": "Cozy Study"
+  },
+  "about": "一间临街的木书房。穿过敞开的门廊，可以在长书桌或侧窗旁坐下。",
+  "model": {
+    "file": "room.glb",
+    "castShadow": true,
+    "receiveShadow": true
+  },
+  "bounds": {
+    "min": [
+      -3.5,
+      0,
+      -3
+    ],
+    "max": [
+      3.5,
+      3.2,
+      3.5
+    ]
+  },
+  "camera": {
+    "position": [
+      7.7,
+      4.4,
+      8.8
+    ],
+    "target": [
+      0,
+      1.25,
+      0
+    ],
+    "fov": 35
+  },
+  "defaultSpot": "study.door",
+  "spots": [
+    {
+      "id": "study.door",
+      "label": "门口",
+      "room": "study",
+      "floor": 1,
+      "position": [
+        0,
+        0,
+        2
+      ],
+      "pose": "stand",
+      "yaw": 0,
+      "sense": "脚下是平整的木地板，前后连着门廊和屋内。"
+    },
+    {
+      "id": "study.desk",
+      "label": "书桌",
+      "room": "study",
+      "floor": 1,
+      "position": [
+        -1.1,
+        0,
+        -0.4
+      ],
+      "pose": "sit",
+      "seatHeight": 0.45,
+      "yaw": 3.141593,
+      "sense": "木桌上摊着一本书。"
+    },
+    {
+      "id": "study.window_seat",
+      "label": "窗边座位",
+      "room": "study",
+      "floor": 1,
+      "position": [
+        1.6,
+        0,
+        -0.8
+      ],
+      "pose": "sit",
+      "seatHeight": 0.44,
+      "yaw": -1.570796,
+      "sense": "侧窗透进柔和的光，座垫是橄榄绿色。"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "study",
+      "name": {
+        "zh": "书房",
+        "en": "Study"
+      },
+      "floor": 1,
+      "defaultSpot": "study.door",
+      "position": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "worldMap": {
+    "zone": {
+      "lantern-lane": "street"
+    },
+    "plot": {
+      "lantern-lane": "P01"
+    }
+  },
+  "sensory": {
+    "day": "日光从两侧窗户照到木地板上。",
+    "dusk": "余光沿着门廊铺进书房。",
+    "night": "书桌上方低亮的灯照着书页。",
+    "rain": "雨幕从窗外的小巷掠过。"
+  },
+  "capabilities": {
+    "dayNight": true,
+    "studyNote": true
+  },
+  "environment": {
+    "dayNight": true,
+    "weather": [
+      "clear",
+      "rain"
+    ],
+    "ambientKinds": [
+      "lights"
+    ],
+    "ambientIntensity": 2.1
+  },
+  "lights": [
+    {
+      "type": "point",
+      "color": "#ffc18d",
+      "intensity": 1.4,
+      "position": [
+        -1.25,
+        2.3,
+        -0.9
+      ],
+      "distance": 5,
+      "decay": 2
+    }
+  ]
+}

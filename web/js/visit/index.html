@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>进入雨的世界</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="./visit.css">
+  <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/", "world-sdk": "../world-map/world-sdk.js", "scene-sdk": "../scenes/generic-scene-adapter.js" } }</script>
+</head>
+<body class="visit-page">
+  <div id="sky" aria-hidden="true"></div>
+  <div id="stars" aria-hidden="true"></div>
+  <canvas id="scene" tabindex="-1" aria-label="第一人称 3D 画面"></canvas>
+  <div id="tooltip" hidden></div>
+  <div id="visitFade" aria-hidden="true"></div>
+  <header class="visit-top">
+    <div class="visit-location">
+      <p id="visitPlace">正在加载世界…</p>
+      <span>Esc 菜单</span>
+      <button id="visitChatToggle" type="button" aria-controls="visitChat" aria-expanded="false">对话 (T)</button>
+      <button id="visitFullscreenBtn" type="button" aria-pressed="false">⛶ 全屏</button>
+    </div>
+    <aside class="resident-card" aria-label="伙伴的实时位置和发言">
+      <div class="resident-heading"><b>伙伴</b><span id="residentStatus">连接中</span></div>
+      <p id="residentLocation" aria-live="polite"></p>
+      <p id="residentSpeech" aria-live="polite" hidden></p>
+    </aside>
+  </header>
+  <p id="visitListening" role="status" hidden><span aria-hidden="true"></span>正在倾听</p>
+  <div id="visitCrosshair" aria-hidden="true" hidden></div>
+  <div id="visitDoor" aria-hidden="true" hidden></div>
+  <div id="visitResidentPin" aria-hidden="true" hidden>伙伴所在场景</div>
+  <p id="visitChatBubble" aria-hidden="true" hidden></p>
+  <p id="visitHint" role="status" hidden></p>
+  <p id="visitRecovery" role="status" hidden>已回到安全地面</p>
+  <main id="visitControls">
+    <section class="visit-card" aria-labelledby="visitTitle">
+      <div class="visit-card-title">
+        <h1 id="visitTitle">进入雨的世界</h1>
+        <a id="visitBackLink" href="../../">返回主页面</a>
+      </div>
+      <p class="visit-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走 · 鼠标转头<br><kbd>空格</kbd> 跳跃 · <kbd>Shift</kbd> 疾跑 · <kbd>E</kbd> 交互 · <kbd>F</kbd> 飞行 · <kbd>Esc</kbd> 菜单</p>
+      <p id="visitMessage" role="status">正在加载地图…</p>
+      <div class="visit-actions">
+        <button id="visitStart" type="button" disabled>开始行走</button>
+        <button id="visitUnstuck" type="button" disabled>回到安全地面 (R)</button>
+        <button id="visitExitRoom" type="button" hidden>回到门外</button>
+        <button id="visitTyping" type="button" hidden disabled>用桌宠打字</button>
+      </div>
+      <div class="visit-jumps" id="visitJumps" hidden>
+        <form id="visitIndoorTeleport" hidden>
+          <label>场景内传送<select id="visitIndoorDestination"></select></label>
+          <button type="submit">传送</button>
+        </form>
+        <form method="get">
+          <label>大世界<select name="world" id="visitWorld"></select></label>
+          <button type="submit">前往</button>
+        </form>
+        <form id="visitTeleport">
+          <label>此世界地标<select id="visitDestination"></select></label>
+          <button type="submit">传送</button>
+        </form>
+        <button id="visitFindResident" type="button" disabled>传送到伙伴所在处</button>
+      </div>
+      <details class="visit-settings">
+        <summary>设置</summary>
+        <label for="visitSprintSpeed">疾跑速度 <output id="visitSprintValue" for="visitSprintSpeed">8 米/秒</output></label>
+        <input id="visitSprintSpeed" type="range" min="3" max="20" step="0.5" value="8">
+      </details>
+    </section>
+  </main>
+  <section id="visitChat" aria-labelledby="visitChatTitle" hidden>
+    <header class="visit-chat-head">
+      <h2 id="visitChatTitle">伙伴 · 对话</h2>
+      <button id="visitChatClose" type="button">关闭</button>
+    </header>
+    <p id="visitChatStatus" role="status" hidden></p>
+    <ol id="visitChatLog" aria-label="对话记录" role="log" tabindex="0"></ol>
+    <div id="visitChatPending" class="chat-pending" role="group" aria-label="待发送图片" hidden></div>
+    <form id="visitChatForm">
+      <input id="visitChatFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+      <button id="visitChatAttach" class="chat-attach" type="button" title="添加图片（支持选图、粘贴或拖入）" aria-label="添加图片" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 4-5 5 6"/></svg>
+      </button>
+      <textarea id="visitChatInput" rows="2" maxlength="4000" aria-label="消息" placeholder="输入消息" disabled></textarea>
+      <button id="visitChatSend" type="submit" disabled>发送</button>
+    </form>
+  </section>
+  <dialog id="visitPetDialog" aria-labelledby="visitPetTitle">
+    <div class="visit-pet-head">
+      <h2 id="visitPetTitle">桌宠聊天</h2>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </div>
+    <p id="visitPetStatus" role="status"></p>
+    <iframe id="visitPetFrame" title="原桌宠聊天界面" sandbox="allow-forms allow-scripts allow-same-origin" allow="microphone 'none'; camera 'none'" hidden></iframe>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

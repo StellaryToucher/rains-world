@@ -1,0 +1,121 @@
+{
+  "tools": [
+    {
+      "name": "house_go",
+      "description": "Look around your current scene with no arguments. Peek at another scene without moving, switch scene or spot, change outfit, describe an activity, gesture, or show a transient in-scene 3D bubble.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scene": {
+            "type": "string",
+            "description": "Optional scene ID or name. A different scene uses its default spot when to is omitted."
+          },
+          "peek": {
+            "type": "boolean",
+            "description": "Optional. When true with scene, inspect that scene summary, rooms, and spots without moving."
+          },
+          "to": {
+            "type": "string",
+            "description": "Optional spot ID, room, label, or alias in the target scene."
+          },
+          "activity": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional short phrase of what you are doing there (e.g. 坐着听会儿雨)."
+          },
+          "outfit": {
+            "type": "string",
+            "description": "Optional outfit ID or name, with an optional :scheme suffix."
+          },
+          "say": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "Optional 1–2 sentence transient ambient bubble shown ONLY inside the 3D scene (does NOT enter chat history, the 3D chat box, or the desktop pet; supports 【motion】 and <expression> markers)."
+          },
+          "act": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Optional expression or motion word (e.g. 开心, 眨眼, 害羞, 挥手, 伸懒腰/跳跃, 困)."
+          }
+        }
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "环顾当前世界、查探场景格局、切换场景或点位、换装、做动作或在 3D 画面里显示短暂气泡",
+        "en": "Look around, peek at a scene, switch scenes or spots, change outfit, gesture, or show a transient 3D scene bubble"
+      }
+    },
+    {
+      "name": "house_look",
+      "tags": [
+        "read",
+        "snapshot"
+      ],
+      "description": "See your actual 3D surroundings directly: captures a live image of your current location and returns the image to you (with your location in words), without moving. Defaults to the building and nearby streets; pass zoom for map scale or view=\"scene\" to look inside your current scene.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "map",
+              "scene"
+            ],
+            "description": "World map (default) or inside the current scene."
+          },
+          "zoom": {
+            "type": "string",
+            "enum": [
+              "near",
+              "district",
+              "overview"
+            ],
+            "description": "Map scale: nearby streets (default), district, or the whole world."
+          }
+        }
+      },
+      "summary": {
+        "zh": "直接查看当前位置的实时 3D 画面，可看附近、片区、全图或场景内部",
+        "en": "See a live 3D image of your current location at one of three map scales or from inside the scene"
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "house.chat",
+      "description": {
+        "zh": "对方从 3D 沙盘或第一人称游览界面发来的对话消息",
+        "en": "A message sent by the user from the 3D sandbox or first-person visit view"
+      },
+      "trigger": "preempt"
+    },
+    {
+      "type": "house.ambient",
+      "description": {
+        "zh": "窗外变天落雨或久待入夜亮灯时的静默感官微感（仅 piggyback 搭车投递，绝不单独唤醒）",
+        "en": "Silent piggyback sensory note when rain starts outside or evening lamps turn on"
+      },
+      "trigger": "piggyback"
+    },
+    {
+      "type": "house.context",
+      "description": {
+        "zh": "开机/交接首轮位置锚点、可用场景目录变动或外部切场时的静默背景事实（仅随已有投递附带，绝不单独唤醒）",
+        "en": "Silent delivery-time factual note for session location anchor, catalog changes, or external scene switches"
+      },
+      "trigger": "piggyback"
+    }
+  ],
+  "prompts": [
+    {
+      "key": "worlds.house.env",
+      "title": "Cortico Bot 的世界 · 房屋与衣橱说明",
+      "role": "envPrompt",
+      "content": "## {{house.world | 雨的世界}}\n\n你拥有一个实时渲染的 3D 小世界「{{house.world | 雨的世界}}」：对方可以在 3D 画面里实时看见你的位置、装扮、动作与气泡，也可以以第一人称走进来逛；你自己也能通过 `house_look` 直接看到当前位置的实时 3D 画面，而不只限于文字。有的世界自带完整的家与街区点位，有的世界可以摆放独立的房子；画面会随本地时间和桌宠表现同步，支持天气的环境也会随现实天气变化。\n\n`house_go({})` 查看当前位置、所在世界的可用房子与点位以及衣橱装扮。无论身处自带住宅的世界、独立房子，还是户外广场，你都可以做动作、换装或在 3D 画面里冒出环境气泡。\n`scene` 和 `to` 分别指定房子/世界和点位；传 `scene` 加 `peek: true` 可先看简介与点位而不移动。同场景省略点位留在原处，切换时省略点位落在新去处的默认位置并展开格局；`outfit`、`activity`、`act` 对应装扮、活动和动作。`say` 仅在 3D 场景里显示一条短暂的环境气泡，不会进入主对话窗或 3D 对话记录，也不会显示在桌宠上；而经由桌宠对话（`pet_say` / `pet_ask`）说的话会同时进入主对话窗与 3D 对话窗（开启台词同步时也会自动在 3D 画面里冒出气泡）。同样地，桌宠的动作与姿态（如入睡、坐下、醒来）会自动同步到 3D 画面，而 `house_go` 里的移动、活动与 `act` 只作用于 3D 场景，不会反向改变桌宠姿态。\n\n`house_look({})` 会直接把你当前位置的实时 3D 画面作为图片返回给你看，并附文字位置（默认看所在建筑与附近街景，`zoom` 可选 `near` / `district` / `overview` 调整大世界视野，`view: \"scene\"` 查看当前室内画面；当前模型不支持看图或出图失败时仅返回文字位置）。\n\n若启用了活动同步，当前活动会与世界里的位置保持一致；环境与位置变动会在适当时随已有对话附上一条 `[house]` 事实。\n"
+    }
+  ]
+}

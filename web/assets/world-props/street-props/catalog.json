@@ -1,0 +1,559 @@
+{
+  "version": 4,
+  "source": "Local Blender 4.5 procedural Japanese coastal town + Cyber Metropolis + Chinese Cliffside Water-Town + Venetian Astral Sanctuary prop kit (Muyu Star-Harbor)",
+  "license": "Local project original asset (safe for reuse across scene packs & world maps)",
+  "items": [
+    {
+      "id": "cafe-parasol-red",
+      "file": "cafe-parasol-red.glb",
+      "label": "红伞露天咖啡座",
+      "category": "街景休闲",
+      "footprint": [
+        2.5,
+        2.5
+      ],
+      "size": 10456,
+      "thumb": "thumbs/cafe-parasol-red.png"
+    },
+    {
+      "id": "cafe-parasol-teal",
+      "file": "cafe-parasol-teal.glb",
+      "label": "青伞露天咖啡座",
+      "category": "街景休闲",
+      "footprint": [
+        2.5,
+        2.5
+      ],
+      "size": 10460,
+      "thumb": "thumbs/cafe-parasol-teal.png"
+    },
+    {
+      "id": "cafe-parasol-mustard",
+      "file": "cafe-parasol-mustard.glb",
+      "label": "暖黄露天咖啡座",
+      "category": "街景休闲",
+      "footprint": [
+        2.5,
+        2.5
+      ],
+      "size": 10456,
+      "thumb": "thumbs/cafe-parasol-mustard.png"
+    },
+    {
+      "id": "cedar-pergola",
+      "file": "cedar-pergola.glb",
+      "label": "日式暖木花架",
+      "category": "公园庭院",
+      "footprint": [
+        3.6,
+        3.2
+      ],
+      "size": 9884,
+      "thumb": "thumbs/cedar-pergola.png"
+    },
+    {
+      "id": "bus-stop-shelter",
+      "file": "bus-stop-shelter.glb",
+      "label": "玻璃雨棚公交站",
+      "category": "市政交通",
+      "footprint": [
+        4.4,
+        2.0
+      ],
+      "size": 13180,
+      "thumb": "thumbs/bus-stop-shelter.png"
+    },
+    {
+      "id": "waterfront-lookout",
+      "file": "waterfront-lookout.glb",
+      "label": "海边观景木台",
+      "category": "滨海景观",
+      "footprint": [
+        4.5,
+        2.9
+      ],
+      "size": 11040,
+      "thumb": "thumbs/waterfront-lookout.png"
+    },
+    {
+      "id": "arcade-shop-brick",
+      "file": "arcade-shop-brick.glb",
+      "label": "砖墙街角小铺",
+      "category": "商铺建筑",
+      "footprint": [
+        4.8,
+        3.6
+      ],
+      "size": 13452,
+      "thumb": "thumbs/arcade-shop-brick.png"
+    },
+    {
+      "id": "arcade-shop-wood",
+      "file": "arcade-shop-wood.glb",
+      "label": "雪松木杂货铺",
+      "category": "商铺建筑",
+      "footprint": [
+        4.8,
+        3.6
+      ],
+      "size": 12404,
+      "thumb": "thumbs/arcade-shop-wood.png"
+    },
+    {
+      "id": "bicycle-bay",
+      "file": "bicycle-bay.glb",
+      "label": "有顶通勤驻轮场",
+      "category": "市政交通",
+      "footprint": [
+        4.6,
+        2.2
+      ],
+      "size": 20084,
+      "thumb": "thumbs/bicycle-bay.png"
+    },
+    {
+      "id": "vending-kiosk",
+      "file": "vending-kiosk.glb",
+      "label": "发光贩卖机与邮筒",
+      "category": "街景休闲",
+      "footprint": [
+        2.7,
+        1.2
+      ],
+      "size": 11316,
+      "thumb": "thumbs/vending-kiosk.png"
+    },
+    {
+      "id": "pocket-planter-bench",
+      "file": "pocket-planter-bench.glb",
+      "label": "花岗岩花坛长椅",
+      "category": "公园庭院",
+      "footprint": [
+        3.0,
+        1.5
+      ],
+      "size": 7776,
+      "thumb": "thumbs/pocket-planter-bench.png"
+    },
+    {
+      "id": "sakura-tree",
+      "file": "sakura-tree.glb",
+      "label": "日式樱花树（含树池）",
+      "category": "植被景观",
+      "footprint": [
+        2.8,
+        2.8
+      ],
+      "size": 13088,
+      "thumb": "thumbs/sakura-tree.png"
+    },
+    {
+      "id": "camphor-tree",
+      "file": "camphor-tree.glb",
+      "label": "日式香樟树（含树池）",
+      "category": "植被景观",
+      "footprint": [
+        2.8,
+        2.8
+      ],
+      "size": 13088,
+      "thumb": "thumbs/camphor-tree.png"
+    },
+    {
+      "id": "street-lamp-post",
+      "file": "street-lamp-post.glb",
+      "label": "日式暖光街灯",
+      "category": "市政交通",
+      "footprint": [
+        1.0,
+        1.0
+      ],
+      "size": 5680,
+      "thumb": "thumbs/street-lamp-post.png"
+    },
+    {
+      "id": "cyber-neon-arch",
+      "file": "cyber-neon-arch.glb",
+      "label": "赛博霓虹街门",
+      "category": "赛博地标",
+      "footprint": [
+        6.0,
+        1.8
+      ],
+      "size": 13388,
+      "thumb": "thumbs/cyber-neon-arch.png"
+    },
+    {
+      "id": "cyber-holo-totem",
+      "file": "cyber-holo-totem.glb",
+      "label": "全息导览立柱",
+      "category": "赛博设施",
+      "footprint": [
+        1.4,
+        1.0
+      ],
+      "size": 9248,
+      "thumb": "thumbs/cyber-holo-totem.png"
+    },
+    {
+      "id": "cyber-bus-shelter",
+      "file": "cyber-bus-shelter.glb",
+      "label": "未来玻璃候车亭",
+      "category": "赛博设施",
+      "footprint": [
+        4.6,
+        2.0
+      ],
+      "size": 12188,
+      "thumb": "thumbs/cyber-bus-shelter.png"
+    },
+    {
+      "id": "cyber-vending-bank",
+      "file": "cyber-vending-bank.glb",
+      "label": "赛博三连贩卖机",
+      "category": "赛博街景",
+      "footprint": [
+        3.2,
+        1.2
+      ],
+      "size": 12520,
+      "thumb": "thumbs/cyber-vending-bank.png"
+    },
+    {
+      "id": "cyber-street-lamp",
+      "file": "cyber-street-lamp.glb",
+      "label": "折臂霓虹赛博路灯",
+      "category": "赛博设施",
+      "footprint": [
+        1.2,
+        1.6
+      ],
+      "size": 7060,
+      "thumb": "thumbs/cyber-street-lamp.png"
+    },
+    {
+      "id": "cyber-ramen-stall",
+      "file": "cyber-ramen-stall.glb",
+      "label": "霓虹赛博拉面摊",
+      "category": "赛博街景",
+      "footprint": [
+        4.4,
+        3.0
+      ],
+      "size": 17400,
+      "thumb": "thumbs/cyber-ramen-stall.png"
+    },
+    {
+      "id": "cyber-lounge-bench",
+      "file": "cyber-lounge-bench.glb",
+      "label": "发光赛博花坛长椅",
+      "category": "赛博街景",
+      "footprint": [
+        3.4,
+        1.6
+      ],
+      "size": 10148,
+      "thumb": "thumbs/cyber-lounge-bench.png"
+    },
+    {
+      "id": "cyber-holo-fountain",
+      "file": "cyber-holo-fountain.glb",
+      "label": "星轨全息喷泉雕塑",
+      "category": "赛博地标",
+      "footprint": [
+        4.2,
+        4.2
+      ],
+      "size": 27328,
+      "thumb": "thumbs/cyber-holo-fountain.png"
+    },
+    {
+      "id": "cyber-drone-pad",
+      "file": "cyber-drone-pad.glb",
+      "label": "迷你无人机停机坪",
+      "category": "赛博设施",
+      "footprint": [
+        3.4,
+        3.4
+      ],
+      "size": 22308,
+      "thumb": "thumbs/cyber-drone-pad.png"
+    },
+    {
+      "id": "cyber-neon-tree",
+      "file": "cyber-neon-tree.glb",
+      "label": "钛金树池霓虹樱树",
+      "category": "赛博街景",
+      "footprint": [
+        2.8,
+        2.8
+      ],
+      "size": 16108,
+      "thumb": "thumbs/cyber-neon-tree.png"
+    },
+    {
+      "id": "cn-paifang-gate",
+      "file": "cn-paifang-gate.glb",
+      "label": "中式雕花石木牌坊",
+      "category": "国风地标",
+      "footprint": [
+        5.8,
+        1.8
+      ],
+      "size": 23620,
+      "thumb": "thumbs/cn-paifang-gate.png"
+    },
+    {
+      "id": "cn-oct-pavilion",
+      "file": "cn-oct-pavilion.glb",
+      "label": "飞檐重檐八角凉亭",
+      "category": "国风地标",
+      "footprint": [
+        5.4,
+        5.4
+      ],
+      "size": 38912,
+      "thumb": "thumbs/cn-oct-pavilion.png"
+    },
+    {
+      "id": "cn-stone-arch-bridge",
+      "file": "cn-stone-arch-bridge.glb",
+      "label": "江南青石单孔拱桥",
+      "category": "国风园林",
+      "footprint": [
+        3.4,
+        7.8
+      ],
+      "size": 23636,
+      "thumb": "thumbs/cn-stone-arch-bridge.png"
+    },
+    {
+      "id": "cn-waterwheel-mill",
+      "file": "cn-waterwheel-mill.glb",
+      "label": "山水大木水车",
+      "category": "国风园林",
+      "footprint": [
+        2.0,
+        4.2
+      ],
+      "size": 27012,
+      "thumb": "thumbs/cn-waterwheel-mill.png"
+    },
+    {
+      "id": "cn-red-maple-tree",
+      "file": "cn-red-maple-tree.glb",
+      "label": "红枫古树（含石池）",
+      "category": "国风植被",
+      "footprint": [
+        3.0,
+        3.0
+      ],
+      "size": 13144,
+      "thumb": "thumbs/cn-red-maple-tree.png"
+    },
+    {
+      "id": "cn-ginkgo-tree",
+      "file": "cn-ginkgo-tree.glb",
+      "label": "金秋银杏树（含石池）",
+      "category": "国风植被",
+      "footprint": [
+        3.0,
+        3.0
+      ],
+      "size": 13124,
+      "thumb": "thumbs/cn-ginkgo-tree.png"
+    },
+    {
+      "id": "cn-lantern-stand",
+      "file": "cn-lantern-stand.glb",
+      "label": "朱漆宫灯花灯架",
+      "category": "国风街景",
+      "footprint": [
+        2.0,
+        1.0
+      ],
+      "size": 14524,
+      "thumb": "thumbs/cn-lantern-stand.png"
+    },
+    {
+      "id": "cn-huizhou-teahouse",
+      "file": "cn-huizhou-teahouse.glb",
+      "label": "粉墙黛瓦临街茶铺",
+      "category": "国风建筑",
+      "footprint": [
+        5.2,
+        4.0
+      ],
+      "size": 32448,
+      "thumb": "thumbs/cn-huizhou-teahouse.png"
+    },
+    {
+      "id": "cn-onsen-rock-pool",
+      "file": "cn-onsen-rock-pool.glb",
+      "label": "青石雾气露天汤池",
+      "category": "国风园林",
+      "footprint": [
+        4.8,
+        4.8
+      ],
+      "size": 16096,
+      "thumb": "thumbs/cn-onsen-rock-pool.png"
+    },
+    {
+      "id": "cn-lantern-boat",
+      "file": "cn-lantern-boat.glb",
+      "label": "古风灯笼乌篷画舫",
+      "category": "国风滨海",
+      "footprint": [
+        1.8,
+        5.2
+      ],
+      "size": 22140,
+      "thumb": "thumbs/cn-lantern-boat.png"
+    },
+    {
+      "id": "se-venetian-gondola",
+      "file": "se-venetian-gondola.glb",
+      "label": "威尼斯鎏金贡多拉",
+      "category": "威尼斯滨海",
+      "footprint": [
+        1.6,
+        5.2
+      ],
+      "size": 15628,
+      "thumb": "thumbs/se-venetian-gondola.png"
+    },
+    {
+      "id": "se-venetian-palazzo",
+      "file": "se-venetian-palazzo.glb",
+      "label": "威尼斯拱廊陶瓦水岸屋",
+      "category": "威尼斯建筑",
+      "footprint": [
+        5.6,
+        4.6
+      ],
+      "size": 34412,
+      "thumb": "thumbs/se-venetian-palazzo.png"
+    },
+    {
+      "id": "se-venetian-bridge",
+      "file": "se-venetian-bridge.glb",
+      "label": "威尼斯雕花单孔拱桥",
+      "category": "威尼斯地标",
+      "footprint": [
+        3.6,
+        8.4
+      ],
+      "size": 32144,
+      "thumb": "thumbs/se-venetian-bridge.png"
+    },
+    {
+      "id": "se-sanmarco-column",
+      "file": "se-sanmarco-column.glb",
+      "label": "圣马可星仪迎海门柱",
+      "category": "威尼斯地标",
+      "footprint": [
+        2.0,
+        2.0
+      ],
+      "size": 16660,
+      "thumb": "thumbs/se-sanmarco-column.png"
+    },
+    {
+      "id": "se-marble-fountain",
+      "file": "se-marble-fountain.glb",
+      "label": "威尼斯双层白石喷泉",
+      "category": "威尼斯园林",
+      "footprint": [
+        4.2,
+        4.2
+      ],
+      "size": 9932,
+      "thumb": "thumbs/se-marble-fountain.png"
+    },
+    {
+      "id": "se-armillary-monument",
+      "file": "se-armillary-monument.glb",
+      "label": "广场黄金三环浑天仪",
+      "category": "星穹地标",
+      "footprint": [
+        3.4,
+        3.4
+      ],
+      "size": 26704,
+      "thumb": "thumbs/se-armillary-monument.png"
+    },
+    {
+      "id": "se-bougainvillea-pergola",
+      "file": "se-bougainvillea-pergola.glb",
+      "label": "三角梅花瀑白石花架",
+      "category": "威尼斯园林",
+      "footprint": [
+        4.2,
+        3.4
+      ],
+      "size": 55908,
+      "thumb": "thumbs/se-bougainvillea-pergola.png"
+    },
+    {
+      "id": "se-venetian-cafe",
+      "file": "se-venetian-cafe.glb",
+      "label": "威尼斯红白伞咖啡座",
+      "category": "威尼斯街景",
+      "footprint": [
+        2.6,
+        2.6
+      ],
+      "size": 14808,
+      "thumb": "thumbs/se-venetian-cafe.png"
+    },
+    {
+      "id": "se-wrought-lamp",
+      "file": "se-wrought-lamp.glb",
+      "label": "威尼斯双头铁艺街灯",
+      "category": "威尼斯街景",
+      "footprint": [
+        1.4,
+        1.0
+      ],
+      "size": 10340,
+      "thumb": "thumbs/se-wrought-lamp.png"
+    },
+    {
+      "id": "se-cypress-planter",
+      "file": "se-cypress-planter.glb",
+      "label": "地中海陶盆丝柏与花丛",
+      "category": "威尼斯植被",
+      "footprint": [
+        1.8,
+        1.8
+      ],
+      "size": 24660,
+      "thumb": "thumbs/se-cypress-planter.png"
+    },
+    {
+      "id": "se-harbor-beacon",
+      "file": "se-harbor-beacon.glb",
+      "label": "八角铜绿穹顶海港灯塔",
+      "category": "星穹地标",
+      "footprint": [
+        3.0,
+        3.0
+      ],
+      "size": 13168,
+      "thumb": "thumbs/se-harbor-beacon.png"
+    },
+    {
+      "id": "se-mooring-cluster",
+      "file": "se-mooring-cluster.glb",
+      "label": "威尼斯彩绘系船柱货箱",
+      "category": "威尼斯滨海",
+      "footprint": [
+        3.6,
+        2.4
+      ],
+      "size": 16868,
+      "thumb": "thumbs/se-mooring-cluster.png"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Publish only declared package.json "files" (explicitly allowing generated dist/ and web/)
+tests/
+scripts/
+tsconfig.json
+*.tgz
+.tmp-*/

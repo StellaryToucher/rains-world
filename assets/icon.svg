@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sea" x2=".2" y2="1">
+      <stop stop-color="#cee5df"/>
+      <stop offset="1" stop-color="#568fa3"/>
+    </linearGradient>
+    <linearGradient id="land" x2="0" y2="1">
+      <stop stop-color="#95ba82"/>
+      <stop offset="1" stop-color="#537d65"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="28" fill="url(#sea)"/>
+  <circle cx="91" cy="36" r="14" fill="#f6c978"/>
+  <path fill="#fbf3df" d="M20 42a9 9 0 0 1 8-9 12 12 0 0 1 23-2 8 8 0 0 1 4 15H24a4 4 0 0 1-4-4Z"/>
+  <path fill="none" stroke="#5893a8" stroke-width="2" stroke-linecap="round" d="m30 50-3 5m11-5-3 5m11-5-3 5"/>
+  <path fill="#42796f" d="M15 83c9-7 25-6 31-17 6-12 14-17 23-12 8 4 10 17 20 18 8 2 13 8 9 13-10 13-72 17-83-2Z"/>
+  <path fill="url(#land)" d="M20 81c9-5 23-6 29-17 5-9 12-12 18-9 8 5 9 16 20 19 6 2 9 5 7 8-11 9-63 12-74-1Z"/>
+  <path fill="#558875" d="M95 96c2-9 15-12 21-5 6 6-9 14-18 11-4-1-5-3-3-6Z"/>
+  <path fill="#f6ecd4" d="M53 73V61l10-7 10 7v12Z"/>
+  <path fill="#b76b59" d="m50 62 13-11 13 11-3 2-10-8-10 8Z"/>
+  <path fill="#456b69" d="M61 73v-8h5v8Z"/>
+  <path fill="none" stroke="#daefe6" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"
+        d="M20 96c13 7 34 9 54 5m-43 8c10 3 20 4 28 3m21-2 8-2m13-32 11-3"/>
+</svg>

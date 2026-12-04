@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "id": "lantern-lane",
+  "name": {
+    "zh": "灯影小巷",
+    "en": "Lantern Lane"
+  },
+  "order": 45,
+  "icon": "🏮",
+  "model": {
+    "file": "street.glb",
+    "groundY": -0.4
+  },
+  "ground": {
+    "landY": 0,
+    "waterY": -1.5,
+    "slabHalf": 24,
+    "clampLimit": 24,
+    "safeCharPos": [
+      0,
+      0,
+      2
+    ],
+    "defaultZone": "street"
+  },
+  "districts": {
+    "street": {
+      "name": "灯影长街",
+      "en": "Lantern Street",
+      "color": "#8c6d53",
+      "backdropKind": "street"
+    }
+  },
+  "plots": [
+    {
+      "id": "P01",
+      "zone": "street",
+      "label": "西侧地块",
+      "x": -7,
+      "z": -2,
+      "padY": 0,
+      "padR": 4.5,
+      "width": 8,
+      "depth": 8,
+      "roadNode": "n_west",
+      "doorPos": [
+        -7,
+        0,
+        2.2
+      ],
+      "faceYawDeg": 0
+    },
+    {
+      "id": "P02",
+      "zone": "street",
+      "label": "东侧地块",
+      "x": 7,
+      "z": -2,
+      "padY": 0,
+      "padR": 4.5,
+      "width": 8,
+      "depth": 8,
+      "roadNode": "n_east",
+      "doorPos": [
+        7,
+        0,
+        2.2
+      ],
+      "faceYawDeg": 0
+    }
+  ],
+  "walkNodes": {
+    "n_west": {
+      "x": -7,
+      "y": 0,
+      "z": 4
+    },
+    "n_center": {
+      "x": 0,
+      "y": 0,
+      "z": 4
+    },
+    "n_south": {
+      "x": 0,
+      "y": 0,
+      "z": 7.5
+    },
+    "n_east": {
+      "x": 7,
+      "y": 0,
+      "z": 4
+    }
+  },
+  "walkEdges": [
+    [
+      "n_west",
+      "n_center"
+    ],
+    [
+      "n_center",
+      "n_east"
+    ],
+    [
+      "n_center",
+      "n_south"
+    ],
+    [
+      "n_south",
+      "n_west"
+    ],
+    [
+      "n_south",
+      "n_east"
+    ]
+  ],
+  "outdoorSpots": [
+    {
+      "id": "lantern_plaza",
+      "label": "迎宾广场",
+      "sense": "平坦的石板延伸到街边，两排暖灯标出步行道。"
+    }
+  ],
+  "camera": {
+    "position": [
+      19,
+      19,
+      24
+    ],
+    "target": [
+      0,
+      0,
+      1
+    ],
+    "fov": 38
+  }
+}

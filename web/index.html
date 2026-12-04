@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨的世界 · 3D 沙盘</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/", "world-sdk": "./js/world-map/world-sdk.js", "scene-sdk": "./js/scenes/generic-scene-adapter.js" } }</script>
+</head>
+<body class="is-demo">
+<div id="sky"></div>
+<div id="stars"></div>
+<canvas id="scene" tabindex="-1"></canvas>
+<div id="labels"></div>
+<div id="bubble" class="empty"><span class="b-emoji"></span><span class="b-text"></span></div>
+<div id="tooltip"></div>
+<div id="propPreviewPop" class="prop-preview-pop glass hidden" aria-hidden="true">
+  <img id="propPreviewImg" alt="" />
+  <div class="prop-preview-meta">
+    <b id="propPreviewTitle"></b>
+    <small id="propPreviewInfo"></small>
+  </div>
+</div>
+
+<header id="brand">
+  <div class="mark">
+    <svg class="mark-emblem" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 11.5 12 4l9 7.5M6 10v7.5A1.5 1.5 0 0 0 7.5 19h9a1.5 1.5 0 0 0 1.5-1.5V10"/>
+      <path d="M10 19v-4a2 2 0 1 1 4 0v4"/>
+    </svg>
+  </div>
+  <div>
+    <h1>雨的世界</h1>
+    <p id="brandScene">雨岸微缩町</p>
+  </div>
+</header>
+
+<div id="chip" class="glass">
+  <span class="dot"></span><b id="chipWhere">—</b><span id="chipAct"></span>
+</div>
+
+<aside id="onboardingCard" class="onboarding-card glass" role="dialog" aria-label="新手上手提示" hidden>
+  <div class="onboarding-head">
+    <span id="onboardingStepBadge" class="onboarding-badge">1 / 3</span>
+    <span class="onboarding-kicker">上手小提示</span>
+    <button id="onboardingCloseBtn" class="onboarding-close" type="button" aria-label="关闭上手提示">×</button>
+  </div>
+  <h3 id="onboardingTitle"></h3>
+  <p id="onboardingDesc"></p>
+  <div class="onboarding-foot">
+    <button id="onboardingSkipBtn" class="onboarding-skip" type="button">跳过</button>
+    <div class="onboarding-nav">
+      <button id="onboardingPrevBtn" class="onboarding-prev" type="button" hidden>上一步</button>
+      <button id="onboardingNextBtn" class="onboarding-next" type="button">下一步</button>
+    </div>
+  </div>
+</aside>
+
+<aside id="emptyGuideBanner" aria-label="空地世界提示" hidden>
+  <div><strong id="emptyGuideWorld">世界 · 户外模式</strong>
+    <p>可在左侧「世界与房子」里拖入或挑选独立房子。</p>
+  </div>
+  <button id="dismissEmptyGuide" type="button" aria-label="关闭提示">×</button>
+</aside>
+<div id="travelBanner" class="travel-banner glass hidden">
+  <span id="travelText"></span>
+  <button id="travelSkipBtn" class="ghost" type="button">跳过</button>
+</div>
+<div id="dragHintBanner" class="travel-banner drag-hint glass hidden">
+  <span id="dragHintTxt" class="drag-hint-txt">✋ 编辑模式：按住建筑 / 地块 / 摆件直接拖动（按住 Shift 自由摆）</span>
+  <div class="drag-quick-bar">
+    <button id="dragDrawPlotBtn" class="studio-pill draw-pill" type="button" title="按当前所选形状，在 3D 地图按住左键拖拽圈出任意大小预留地">✏️ 圈地</button>
+    <button class="studio-pill" type="button" data-new-plot="S" title="按当前形状新建 8m 小型预留位">+ 小位</button>
+    <button class="studio-pill" type="button" data-new-plot="M" title="按当前形状新建 12m 中型预留位">+ 中位</button>
+    <button class="studio-pill" type="button" data-new-plot="L" title="按当前形状新建 16m 大型预留位">+ 大位</button>
+    <button id="dragUndoBtn" class="studio-pill" type="button" title="撤回上一步 (Ctrl+Z)" disabled>↶ 撤回</button>
+    <button id="dragRedoBtn" class="studio-pill" type="button" title="重做 (Ctrl+Y)" disabled>↷ 重做</button>
+    <button id="dragPublishBtn" class="studio-pill sync-btn" type="button" title="保存当前大世界布局" hidden>💾 保存</button>
+  </div>
+  <button id="dragDoneBtn" class="ghost" type="button">完成</button>
+</div>
+
+<div id="topBar" class="top-bar">
+  <button id="dragModeBtn" class="drag-btn glass hidden" type="button" title="进入大世界编辑模式：拖动建筑、地块与摆件，微调朝向缩放并保存">🛠️ 布局编辑</button>
+  <div id="worldMapThemeBar" class="map-theme-bar glass hidden" role="group" aria-label="切换世界地图风格"></div>
+  <button id="packLibraryBtn" class="pack-lib-btn glass hidden" type="button" title="打开场景包与世界包库（管理、搜索与一键导入）">📦 资源包库 <span id="packLibBadge" class="pack-badge hidden"></span></button>
+  <button id="worldMapBtn" class="map-btn glass" title="切换 3D 世界地图（快捷键 M）">🗺️ 世界地图</button>
+  <button id="guideHelpBtn" class="guide-help-btn glass" type="button" title="查看新手上手提示" aria-label="新手上手提示">？</button>
+  <button id="zenBtn" class="zen-btn glass" title="收起/展开控制面板（快捷键 H）">✦ 纯净视图</button>
+  <button id="fullscreenBtn" class="fullscreen-btn glass" type="button" title="切换全屏显示" aria-pressed="false">⛶ 全屏</button>
+</div>
+
+<div id="packLibraryBackdrop" class="pack-backdrop hidden" aria-hidden="true">
+  <section id="packLibraryDrawer" class="pack-drawer glass" role="dialog" aria-modal="true" aria-labelledby="packLibHeading">
+    <header class="pack-drawer-head">
+      <div class="pack-drawer-title">
+        <h2 id="packLibHeading">📦 场景与世界包库</h2>
+        <span id="packLibSummary" class="hint">正在读取成品包…</span>
+      </div>
+      <div class="pack-drawer-head-actions">
+        <button id="packImportAllBtn" class="preview-btn-primary" type="button" hidden>⬇ 导入全部新包</button>
+        <button id="packLibRefreshBtn" class="studio-tool-btn" type="button" title="重新扫描成品包目录">🔄 刷新</button>
+        <button id="packLibCloseBtn" class="pack-close-btn" type="button" aria-label="关闭场景与世界包库">✕</button>
+      </div>
+    </header>
+
+    <div id="previewTrustBox" class="preview-trust" hidden>
+      <p id="previewTrustMsg" class="preview-trust-msg"></p>
+      <div class="preview-trust-actions">
+        <button id="previewTrustAllow" class="preview-btn-primary" type="button">信任脚本并预览</button>
+        <button id="previewTrustData" class="ghost" type="button">仅纯数据</button>
+        <button id="previewTrustCancel" class="ghost" type="button">取消</button>
+      </div>
+    </div>
+    <p id="packLibNotice" class="pack-notice" role="status" hidden></p>
+    <div id="packPlaceBar" class="pack-place-bar" hidden>
+      <div class="pack-place-head">
+        <b id="packPlaceTitle">📍 投放场景包到空位</b>
+        <div class="pack-place-mode">
+          <button type="button" class="prop-cat-btn on" data-place-mode="copy" title="保留原主建筑，额外复刻一栋放入空位">复刻新栋</button>
+          <button type="button" class="prop-cat-btn" data-place-mode="move" title="将主建筑直接移到所选空位">移动主栋</button>
+          <button id="packPlaceCloseBtn" class="rc-layout-reset" type="button">收起</button>
+        </div>
+      </div>
+      <div id="packPlaceSlots" class="pack-place-slots"></div>
+    </div>
+
+    <div id="packLibTabs" class="seg small pack-lib-tabs" role="tablist">
+      <button type="button" class="on" data-lib-tab="packs">场景包</button>
+      <button type="button" data-lib-tab="worlds">世界包 <span id="worldPackTabBadge"></span></button>
+      <button type="button" data-lib-tab="candidates">已导入 <span id="packCandTabCount"></span></button>
+      <button type="button" data-lib-tab="local">本地导入</button>
+    </div>
+
+    <div class="pack-drawer-body">
+      <div id="packPanePacks" class="pack-pane">
+        <div class="pack-search-bar">
+          <input id="packSearchInput" type="search" placeholder="搜中文名、地块（如 E1）或英文 ID…" autocomplete="off" />
+          <div id="packFilterBar" class="pack-filter-bar">
+            <button type="button" class="prop-cat-btn on" data-pack-filter="all">全部</button>
+            <button type="button" class="prop-cat-btn" data-pack-filter="new">未导入</button>
+            <button type="button" class="prop-cat-btn" data-pack-filter="imported">已导入</button>
+            <button type="button" class="prop-cat-btn" data-pack-filter="changed">有更新</button>
+          </div>
+        </div>
+        <div id="previewPacksBox" class="pack-grid"></div>
+      </div>
+
+      <div id="packPaneWorlds" class="pack-pane" hidden>
+        <div class="pack-search-bar">
+          <input id="worldPackSearchInput" type="search" placeholder="搜世界中文名、英文名、ID 或简介…" autocomplete="off" />
+          <div id="worldPackFilterBar" class="pack-filter-bar">
+            <button type="button" class="prop-cat-btn on" data-pack-filter="all">全部</button>
+            <button type="button" class="prop-cat-btn" data-pack-filter="new">未导入</button>
+            <button type="button" class="prop-cat-btn" data-pack-filter="imported">已导入</button>
+            <button type="button" class="prop-cat-btn" data-pack-filter="changed">有更新</button>
+          </div>
+        </div>
+        <div id="worldPackSyncBar" class="pack-place-bar" hidden>
+          <span id="worldPackSyncText" class="hint" role="status"></span>
+          <button id="worldPackSyncBtn" class="preview-btn-primary" type="button">⬆ 同步最新布局</button>
+          <button id="worldPackClearBtn" class="rc-layout-reset danger" type="button">清空候选世界</button>
+        </div>
+        <div id="previewWorldsBox" class="pack-grid"></div>
+      </div>
+
+      <div id="packPaneCandidates" class="pack-pane" hidden>
+        <div class="pack-cand-head">
+          <span class="hint">这里汇总等待验收的场景包和世界包</span>
+          <button id="previewClear" class="rc-layout-reset danger" type="button">清空全部候选</button>
+        </div>
+        <h3 class="pack-cand-section-title">候选场景</h3>
+        <div id="previewCandidateList" class="pack-grid"></div>
+        <h3 class="pack-cand-section-title">候选世界</h3>
+        <div id="previewCandidateWorlds" class="pack-grid"></div>
+      </div>
+
+      <div id="packPaneLocal" class="pack-pane" hidden>
+        <div id="previewControls" hidden>
+          <div class="preview-import-row">
+            <label class="preview-file-btn">📦 选择 ZIP 包<input id="previewZipInput" type="file" accept=".zip,application/zip" hidden /></label>
+            <label class="preview-file-btn">📁 选择包文件夹<input id="previewFolderInput" type="file" webkitdirectory multiple hidden /></label>
+          </div>
+          <div id="previewDropZone" class="preview-drop">也可将场景包 / 纯数据世界包 .zip 直接拖到这里导入预览</div>
+          <form id="candidateForm" class="say-form" autocomplete="off">
+            <input id="candidatePath" type="text" aria-label="本地目录或 .zip 路径" placeholder="输入本地场景/世界目录或 .zip 完整路径…" required />
+            <button type="submit">添加</button>
+          </form>
+          <div class="pack-local-footer">
+            <button id="previewScanPacks" class="studio-tool-btn" type="button">重新扫描工作区</button>
+            <button id="previewReload" class="studio-tool-btn" type="button">刷新场景与形象</button>
+            <button id="previewClose" class="studio-tool-btn danger-btn" type="button">关闭验收服务</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<aside id="panel">
+  <section class="card scene-controls panel-top-card">
+    <div class="panel-scene-bar">
+      <select id="sceneSelect" aria-label="切换场景"></select>
+      <button id="openWorldMapBtn" class="panel-map-mini" type="button" title="打开/返回 3D 世界地图">🗺️ 地图</button>
+    </div>
+    <button id="panelOpenPackLibBtn" class="panel-pack-entry" type="button" hidden>
+      <span>📦 打开场景与世界包库</span>
+      <small id="panelPackLibMeta">全中文封面 · 导入管理</small>
+    </button>
+    <a id="firstPersonVisitLink" class="panel-pack-entry" href="./js/visit/index.html" hidden>
+      <span>进入雨的世界</span><small>第一人称 →</small>
+    </a>
+    <button id="returnResidentBtn" class="ghost return-resident" type="button" hidden>回到当前所在场景</button>
+    <button id="previewSummonBtn" class="ghost summon-resident" type="button" hidden>👣 请角色来此场景试走（验收用）</button>
+    <p id="sceneStatus" class="hint" role="status" hidden></p>
+    <p id="connectionStatus" class="hint" role="status" hidden></p>
+    <p id="worldViewStatus" class="hint" hidden></p>
+    <button id="switchResidentWorldBtn" class="ghost return-resident" type="button" hidden>让角色切到此世界</button>
+    <p id="worldSwitchFeedback" class="hint" role="status" hidden></p>
+    <nav id="panelTabs" class="seg small panel-tabs" role="tablist" aria-label="侧栏功能分区">
+      <button type="button" class="on" data-ptab="roam">🧭 漫游</button>
+      <button type="button" data-ptab="view">🎨 画面</button>
+      <button type="button" data-ptab="edit" hidden>🛠️ 编辑</button>
+    </nav>
+  </section>
+
+  <div class="panel-body">
+    <div id="panelPaneRoam" class="panel-pane" data-ppane="roam">
+      <section class="card status">
+        <div class="st-head">
+          <div class="st-ava">界</div>
+          <div class="st-main">
+            <div class="st-name"><span id="ownerNameEl">角色</span> <span id="srcBadge" class="badge demo">演示</span></div>
+            <div class="st-where" id="stWhere">—</div>
+          </div>
+          <div class="st-side">
+            <div class="st-emoji" id="stEmoji"></div>
+            <button id="followBtn" class="st-follow" type="button" title="镜头跟随角色" aria-pressed="false">♡ 跟随</button>
+          </div>
+        </div>
+        <div class="st-activity" id="stActivity">—</div>
+        <div class="st-traces hidden" id="stTraces">
+          <span class="trace-chip hidden" id="stNoteChip"></span>
+          <span class="trace-chip hidden" id="stWeatherChip"></span>
+        </div>
+        <form id="petSayForm" class="say-form" autocomplete="off">
+          <input id="petSayInput" type="text" placeholder="输入台词（支持【动作】<表情>）…" />
+          <button type="submit" title="同步触发头顶逐字气泡、表情动作与张嘴口型">试说</button>
+        </form>
+        <details class="wardrobe-fold">
+          <summary><span class="w-lbl">👗 衣橱换装</span><span class="w-fold-hint">展开</span></summary>
+          <div id="outfitBar" class="outfit-bar"></div>
+        </details>
+        <div id="browseSpots" class="browse-spots-bar" hidden>
+          <label class="scene-row" for="sceneSpotSelect"><span>点位</span><select id="sceneSpotSelect"></select></label>
+          <button id="sceneMoveBtn" class="ghost" type="button" hidden>走到这里</button>
+        </div>
+        <div class="st-meta"><span id="stSince"></span><span id="stClock"></span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span id="roomListTitle">房间</span> <span class="hint" id="roomListHint">点房间可聚焦</span></div>
+        <div id="roomList"></div>
+        <div id="roomCard" class="room-card hidden">
+          <img class="rc-cover hidden" alt="" />
+          <div class="rc-name"></div>
+          <div class="rc-en"></div>
+          <div class="rc-note hidden"></div>
+          <button class="rc-go"></button>
+          <button class="rc-walk hidden" type="button"></button>
+          <button id="rcEditLayoutBtn" class="rc-edit-jump hidden" type="button" title="进入编辑模式调整这栋建筑的位置、朝向和大小">✏️ 调整摆放位置</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="panelPaneView" class="panel-pane" data-ppane="view" hidden>
+      <section class="card">
+        <div class="card-title">视图 <span class="card-actions"><button id="homeBtn" class="ghost" title="回到全景">⟲ 全景</button></span></div>
+        <div id="houseViewPresetBar" class="house-preset-bar" hidden>
+          <button id="viewPresetAutoBtn" type="button" hidden title="默认开启：自动只剖开伙伴所在建筑与对应楼层，其他建筑保持完整外观">✨ 智能随伙伴剖切</button>
+          <button id="viewPresetExteriorBtn" type="button" title="一键合拢 + 全高墙体 + 盖上屋顶，欣赏整栋完整外观">🏠 整栋外观</button>
+          <button id="viewPresetInteriorBtn" type="button" title="一键还原：分层 + 剖切墙体 + 半透屋顶，方便查看室内">🔍 室内剖视</button>
+        </div>
+        <div class="seg" id="viewSeg">
+          <button data-v="explode">分层</button><button data-v="stack">合拢</button><button data-v="f1">一层</button><button data-v="f2">二层</button>
+        </div>
+        <div class="row"><span>光线</span>
+          <div class="seg small" id="timeSeg"><button data-v="auto">跟随时间</button><button data-v="day">白天</button><button data-v="dusk">黄昏</button><button data-v="night">夜晚</button></div>
+        </div>
+        <div class="row"><span>天气</span>
+          <div class="seg small" id="weatherSeg"><button data-v="clear">晴</button><button data-v="rain">微雨</button></div>
+        </div>
+        <div class="row" id="renderQualityRow"><span>画质</span>
+          <div class="seg small" id="renderQualitySeg"><button data-v="smooth" title="0.8× 渲染倍率：核显或超大规模世界更省电稳帧">流畅</button><button data-v="standard" title="1.0× 屏幕物理原生清晰度（默认）">标准</button><button data-v="ultra" title="1.35× 超采样抗锯齿：画面更锐利精致，界面字体不变小">超清</button></div>
+        </div>
+        <details class="wardrobe-fold view-more-fold">
+          <summary><span class="w-lbl">⚙️ 更多画面微调</span><span class="w-fold-hint">展开</span></summary>
+          <div id="solarClockBox" class="solar-clock-box">
+            <div class="solar-clock-head">
+              <span class="solar-clock-readout"><i id="solarClockIcon">☀️</i> <b id="solarClockTime">12:00</b> <small id="solarClockPeriod">晴昼</small></span>
+              <div class="solar-clock-actions">
+                <button id="solarTimelapseBtn" class="rc-layout-reset" type="button" title="自动连续演示 24 小时日出到星夜光影变化">▶ 缩时</button>
+                <button id="solarResetBtn" class="rc-layout-reset" type="button" title="退出手动时钟，恢复跟随现实时间" hidden>归位</button>
+              </div>
+            </div>
+            <input id="solarClockRange" class="solar-clock-range" type="range" min="0" max="24" step="0.05" value="12" aria-label="24 小时日光时钟" />
+            <div class="solar-clock-ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+          </div>
+          <div class="row"><span>墙体</span>
+            <div class="seg small" id="wallSeg"><button data-v="cutaway">剖切</button><button data-v="low">矮墙</button><button data-v="full">全高</button></div>
+          </div>
+          <div class="row"><span>屋顶</span>
+            <div class="seg small" id="roofSeg"><button data-v="open">掀开</button><button data-v="semi">半透</button><button data-v="full">盖上</button></div>
+          </div>
+          <div class="row" id="worldBackdropRow"><span>世界背景</span>
+            <div class="seg small" id="worldBackdropSeg"><button data-v="on">开启</button><button data-v="off">关闭</button></div>
+          </div>
+          <div class="row" id="worldBackdropBlurRow"><span>背景虚化</span>
+            <div class="seg small" id="worldBackdropBlurSeg"><button data-v="sharp">清晰</button><button data-v="soft">柔焦</button><button data-v="dreamy">梦幻</button></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card demo-only">
+        <label class="switch"><input type="checkbox" id="demoAuto" checked><span class="knob"></span>演示漫游</label>
+        <p class="hint">当前处于本地演示模式，角色按演示脚本漫游；接入运行中的 AI 后会自动同步真实状态。</p>
+      </section>
+    </div>
+
+    <div id="panelPaneEdit" class="panel-pane" data-ppane="edit" hidden>
+      <section id="worldStudioCard" class="card studio-card" hidden>
+        <div class="card-title studio-head-stack">
+          <span>世界编辑台</span>
+          <div class="seg small studio-subtabs" role="tablist" aria-label="编辑对象">
+            <button id="studioTabBuildings" class="on" type="button">🏠 建筑</button>
+            <button id="studioTabPlots" type="button">📐 地块</button>
+            <button id="studioTabProps" type="button">🧱 摆件</button>
+          </div>
+        </div>
+
+        <div class="studio-toolbar">
+          <div class="studio-history-group">
+            <button id="studioUndoBtn" class="studio-tool-btn" type="button" title="撤回 (Ctrl+Z)" disabled>↶ 撤回</button>
+            <button id="studioRedoBtn" class="studio-tool-btn" type="button" title="重做 (Ctrl+Y)" disabled>↷ 重做</button>
+          </div>
+          <div id="studioSyncActions" class="studio-sync-group" hidden>
+            <button id="studioDiscardBtn" class="studio-tool-btn" type="button" title="放弃本地未保存草稿，恢复已保存的世界布局" disabled>↩ 放弃草稿</button>
+            <button id="studioPublishBtn" class="studio-tool-btn primary" type="button" title="保存当前大世界布局">💾 保存世界布局</button>
+          </div>
+        </div>
+
+        <div id="studioBuildingsPane">
+          <div id="studioBuildingList" class="studio-chips"></div>
+          <p id="buildingEmptyHint" class="hint studio-empty-hint">点选上方建筑，或直接在 3D 地图上按住建筑拖动即可调整位置、朝向与大小。</p>
+          <div id="rcLayoutBox" class="rc-layout hidden">
+            <div class="rc-layout-head">
+              <span id="buildingEditorTitle">建筑摆放</span>
+              <div class="rc-layout-actions">
+                <button id="rcFocusBtn" class="rc-layout-reset" type="button" title="把镜头拉近到这栋建筑">定位</button>
+                <button id="rcLayoutReset" class="rc-layout-reset" type="button" title="恢复这个场景的默认地块、朝向与比例">恢复默认</button>
+              </div>
+            </div>
+            <p class="hint studio-drag-tip">💡 直接在 3D 地图按住建筑拖动即可移动（按住 Shift 自由摆）</p>
+            <div class="rc-layout-row">
+              <span>朝向</span>
+              <div class="rc-scale-wrap">
+                <input id="rcRotRange" type="range" min="0" max="360" step="1" value="0" />
+                <span id="rcRotVal">0°</span>
+                <button id="rcRot90" class="rc-rot-step" type="button" title="顺时针转 90°">+90°</button>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>比例</span>
+              <div class="rc-scale-wrap">
+                <input id="rcScaleRange" type="range" min="0.55" max="1.60" step="0.05" value="1.00" />
+                <span id="rcScaleVal">100%</span>
+              </div>
+            </div>
+            <label class="rc-layout-row" for="rcPlotSelect">
+              <span>换到地块</span>
+              <select id="rcPlotSelect"></select>
+            </label>
+            <div id="rcUnplaceRow" class="rc-unplace-row">
+              <button id="rcUnplaceBtn" class="rc-unplace-btn" type="button" title="仅将此建筑从当前世界主题收起至待放置库，不卸载场景包，也不影响其他主题">📤 从本世界收起</button>
+            </div>
+          </div>
+          <div id="studioUnplacedBox" class="studio-unplaced-box">
+            <div class="studio-unplaced-head">
+              <span id="studioUnplacedTitle">📦 待放置场景库（0）</span>
+            </div>
+            <p id="studioUnplacedTip" class="hint studio-unplaced-tip">已安装但未摆在当前世界的场景，选一块空地即可放入（各主题独立保存）。</p>
+            <div id="studioUnplacedList" class="studio-unplaced-list"></div>
+          </div>
+        </div>
+
+        <div id="studioPlotsPane" hidden>
+          <div id="studioDrawShapeSeg" class="studio-shape-row" role="group" aria-label="预留地形状">
+            <button type="button" class="on" data-draw-shape="rect" title="矩形 / 方形地块">▢ 矩形</button>
+            <button type="button" data-draw-shape="circle" title="圆形地块（灯塔、天文台、球形花房等）">◯ 圆形</button>
+            <button type="button" data-draw-shape="rounded" title="圆角矩形地块">⬭ 圆角</button>
+            <button type="button" data-draw-shape="oct" title="八角形地块">⬡ 八角</button>
+          </div>
+          <div class="studio-create-row studio-draw-row">
+            <button id="studioDrawPlotBtn" class="studio-draw-btn" type="button" title="在 3D 地图任意陆地或海面按住左键拖拽，自由圈出任意尺寸预留地">✏️ 鼠标圈地</button>
+            <button class="studio-pill" type="button" data-new-plot="S" title="按所选形状快捷新建 8m 小位">+ 8m</button>
+            <button class="studio-pill" type="button" data-new-plot="M" title="按所选形状快捷新建 12m 中位">+ 12m</button>
+            <button class="studio-pill" type="button" data-new-plot="L" title="按所选形状快捷新建 16m 大位">+ 16m</button>
+          </div>
+          <div id="studioPlotList" class="studio-chips"></div>
+          <div id="plotEditorBox" class="rc-layout hidden">
+            <div class="rc-layout-head">
+              <span id="plotEditorTitle">预留位属性</span>
+              <div class="rc-layout-actions">
+                <button id="plotFocusBtn" class="rc-layout-reset" type="button">定位</button>
+                <button id="plotRemoveBtn" class="rc-layout-reset" type="button">复位</button>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>形状</span>
+              <div class="studio-size-segs studio-shape-segs">
+                <button type="button" data-plot-shape="rect" title="矩形">▢ 矩</button>
+                <button type="button" data-plot-shape="circle" title="圆形">◯ 圆</button>
+                <button type="button" data-plot-shape="rounded" title="圆角">⬭ 角</button>
+                <button type="button" data-plot-shape="oct" title="八角">⬡ 八</button>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>规格</span>
+              <div class="studio-size-segs">
+                <button type="button" data-plot-size="S">小 8m</button>
+                <button type="button" data-plot-size="M">中 12m</button>
+                <button type="button" data-plot-size="L">大 16m</button>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>宽度</span>
+              <div class="rc-scale-wrap">
+                <input id="plotWidthRange" type="range" min="4" max="40" step="0.5" value="8" />
+                <span id="plotWidthVal">8m</span>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>深度</span>
+              <div class="rc-scale-wrap">
+                <input id="plotDepthRange" type="range" min="4" max="40" step="0.5" value="8" />
+                <span id="plotDepthVal">8m</span>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>朝向</span>
+              <div class="rc-scale-wrap">
+                <input id="plotRotRange" type="range" min="0" max="360" step="1" value="0" />
+                <span id="plotRotVal">0°</span>
+                <button id="plotRot90" class="rc-rot-step" type="button">+90°</button>
+              </div>
+            </div>
+            <label id="plotEmptyStyleRow" class="rc-layout-row" for="plotEmptyStyleSelect">
+              <span>空位街景</span>
+              <select id="plotEmptyStyleSelect">
+                <option value="auto">自动匹配（按尺寸）</option>
+                <option value="pavilion">小型 · 街角花亭小院</option>
+                <option value="shops">中型 · 町屋双间商铺</option>
+                <option value="plaza">大型 · 滨海商业广场</option>
+                <option value="empty">纯空基座（自搭用）</option>
+              </select>
+            </label>
+            <div id="plotPlaceSceneBox" class="plot-place-box" hidden>
+              <label class="rc-layout-row" for="plotPlaceSceneSelect">
+                <span>放入场景</span>
+                <select id="plotPlaceSceneSelect"></select>
+              </label>
+              <div class="plot-place-actions">
+                <button id="plotPlaceCopyBtn" class="preview-btn-primary" type="button" title="保留原有主建筑，额外复刻一栋放入这块空地">+ 复刻一栋放此位</button>
+                <button id="plotPlaceMoveBtn" class="rc-layout-reset" type="button" title="把主建筑直接移到这块空地">移主栋到此位</button>
+              </div>
+            </div>
+            <div id="plotOccupiedBox" class="plot-occupied-box" hidden>
+              <span id="plotOccupiedLabel" class="hint"></span>
+              <button id="plotLocateOccupantBtn" class="rc-layout-reset" type="button">定位建筑</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="studioPropsPane" hidden>
+          <div class="studio-props-head">
+            <span id="studioPropsDirHint" class="hint">素材库/models/（支持随时新增 .glb）</span>
+            <button id="studioRefreshProps" class="rc-layout-reset" type="button">刷新</button>
+          </div>
+          <div id="studioPropCats" class="studio-prop-cats"></div>
+          <div id="studioPropCatalog" class="prop-grid"></div>
+          <div id="studioPlacedProps" class="preview-list" hidden></div>
+          <div id="propEditorBox" class="rc-layout hidden">
+            <div class="rc-layout-head">
+              <span id="propEditorTitle">摆件调整</span>
+              <div class="rc-layout-actions">
+                <button id="propDupBtn" class="rc-layout-reset" type="button">复制</button>
+                <button id="propDelBtn" class="rc-layout-reset danger" type="button">删除</button>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>朝向</span>
+              <div class="rc-scale-wrap">
+                <input id="propRotRange" type="range" min="0" max="360" step="1" value="0" />
+                <span id="propRotVal">0°</span>
+                <button id="propRot90" class="rc-rot-step" type="button">+90°</button>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>缩放</span>
+              <div class="rc-scale-wrap">
+                <input id="propScaleRange" type="range" min="0.40" max="2.50" step="0.05" value="1.00" />
+                <span id="propScaleVal">100%</span>
+              </div>
+            </div>
+            <div class="rc-layout-row">
+              <span>高度</span>
+              <div class="rc-scale-wrap">
+                <input id="propYOffRange" type="range" min="-1.5" max="12" step="0.1" value="0" />
+                <span id="propYOffVal">0.0m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="livePackImportTip" class="studio-footer hint live-only-tip" hidden>💡 在控制台「世界与房子」中可一键安装或拖入 .zip 导入新世界与房子。</div>
+        <div id="studioSyncNote" class="studio-footer hint"></div>
+      </section>
+    </div>
+  </div>
+</aside>
+
+<div id="log" class="glass">
+  <div class="log-head">
+    <div class="log-tabs" role="tablist" aria-label="对话与足迹">
+      <button id="logTabChat" type="button" role="tab" aria-selected="false" aria-controls="logPaneChat" hidden>对话<span id="sandboxChatUnread" class="log-tab-dot" aria-hidden="true" hidden></span></button>
+      <button id="logTabFootprint" type="button" role="tab" aria-selected="true" aria-controls="logPaneFootprint" class="on" tabindex="-1">足迹</button>
+    </div>
+    <button id="logCollapseBtn" type="button" class="log-collapse-btn" aria-expanded="true" aria-controls="logBody" title="收起/展开浮窗">▾</button>
+  </div>
+  <div id="logBody" class="log-body">
+    <div id="logPaneChat" class="log-pane log-pane-chat" role="tabpanel" aria-labelledby="logTabChat" hidden>
+      <ul id="sandboxChatLog" class="sandbox-chat-log" aria-label="对话记录"></ul>
+      <p id="sandboxChatStatus" class="sandbox-chat-status" role="status" hidden></p>
+      <div id="sandboxChatPending" class="chat-pending" role="group" aria-label="待发送图片" hidden></div>
+      <form id="sandboxChatForm" class="sandbox-chat-form" autocomplete="off">
+        <input id="sandboxChatFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+        <button id="sandboxChatAttach" class="chat-attach" type="button" title="添加图片（支持选图、粘贴或拖入）" aria-label="添加图片" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 4-5 5 6"/></svg>
+        </button>
+        <textarea id="sandboxChatInput" rows="1" maxlength="4000" placeholder="和伙伴说点什么…" aria-label="给伙伴发消息"></textarea>
+        <button id="sandboxChatSend" type="submit" disabled>发送</button>
+      </form>
+    </div>
+    <div id="logPaneFootprint" class="log-pane" role="tabpanel" aria-labelledby="logTabFootprint">
+      <ul id="logList"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="compass" class="glass" title="指北针"><div id="needle"><span>N</span></div></div>
+
+<div id="l2dDock" class="l2d-dock glass hidden">
+  <div class="l2d-head">
+    <span class="l2d-dot"></span>
+    <b id="l2dTitle">角色预览</b>
+    <button id="l2dMinBtn" class="l2d-min" title="收起/展开预览窗">收起</button>
+  </div>
+  <p id="figureStatus" class="l2d-tip" role="status" hidden></p>
+  <div class="l2d-body">
+    <canvas id="l2dMirror" width="288" height="360" title="可点击、抚摸或按住拖拽互动"></canvas>
+    <div id="l2dSubBar" class="l2d-sub hidden"></div>
+    <div id="l2dActs" class="l2d-acts"></div>
+  </div>
+</div>
+
+<div id="quickControlsTip" class="controls-tip glass hidden" role="status">
+  <span>🖱️ 左键旋转 · 右键 / Ctrl+左键平移 · 滚轮缩放 · 按 <b>H</b> 纯净视图</span>
+  <button id="quickControlsTipClose" class="ghost" type="button">知道了</button>
+</div>
+
+<div id="loader"><div class="ld"><div class="ld-roof"></div><p id="loaderMessage" role="status">正在搭建模型…</p><button id="loaderRetry" class="ghost" type="button" hidden>重新加载</button></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

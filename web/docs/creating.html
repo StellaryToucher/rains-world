@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>创作者文档 · 雨的世界</title>
+  <style>
+    :root { color-scheme: light dark; --paper: #f7f6ec; --ink: #24382f; --link: #276353; --panel: #eeeee2; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #182420; --ink: #e4eddf; --link: #a0d5bf; --panel: #22332e; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: clamp(20px, 6vw, 64px); }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.16; margin-bottom: .5em; }
+    h2 { margin-top: 2em; line-height: 1.25; }
+    .creator-kit { background: var(--panel); border-radius: 12px; padding: 1.15em 1.4em; margin: 1.5em 0; }
+    .creator-kit h2 { margin: 0; }
+    .creator-kit p:last-child { margin-bottom: 0; }
+    a { color: var(--link); text-underline-offset: .2em; }
+    pre { overflow: auto; padding: 1em; background: var(--panel); border-radius: 10px; line-height: 1.55; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: .94em; }
+    footer { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--link); }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="页面导航">
+      <a href="../">← 返回雨的世界</a>
+      <a href="#creator-kit">AI 创作者工具包</a>
+      <a href="#scene-packs">场景包</a>
+      <a href="#world-packs">世界包</a>
+    </nav>
+    <h1>在雨的世界造一处新天地</h1>
+    <p>场景包提供建筑、室内房间和伙伴的落脚点。世界包提供地形、道路和可摆放建筑的地块。两类包都可以在控制台预览并离线导入。</p>
+
+    <section id="creator-kit" class="creator-kit">
+      <h2>用 AI 制作场景或世界包</h2>
+      <ol>
+        <li><a href="./creator-kit.zip" download="rains-world-creator-kit.zip">下载创作者工具包（ZIP）</a>并解压。在解压目录打开 Claude Code、Codex、Cursor 或 Antigravity。</li>
+        <li>在 Coopanion「场景与导入」或「世界地图与导入」打开「✨ 用 AI 制作场景/世界包」，选择类型后直接复制提示词（想法可先留空，Agent 会先跟你聊清楚想要什么再定方案开做）。也可以使用工具包里的 <code>PROMPTS.md</code>。</li>
+        <li>Agent 做完后会用 <code>node tools/pack-check.mjs</code> 检查硬性错误、第一人称可行走性与 CSP 兼容并打包。把生成的 ZIP 拖回对应面板安装逛一圈，不满意再截图继续微调。</li>
+      </ol>
+      <p><a href="./AGENT-GUIDE.md">Agent 指南</a> · <a href="./FIRST-PERSON-GUIDE.md">第一人称指南</a> · <a href="./SCENE-PACK-SDK.md">场景包 SDK</a> · <a href="./WORLD-PACK-SDK.md">世界包 SDK</a></p>
+    </section>
+
+    <section id="scene-packs">
+      <h2>Scene Packs · 一间无脚本小屋</h2>
+      <p>把自包含的 <code>cabin.glb</code> 与下面的 <code>scene.json</code> 放在同一目录。将目录打成 ZIP，或从控制台「场景与导入」选择文件夹。坐标以米为单位，Y 轴朝上。</p>
+      <pre><code>{
+  "schemaVersion": 1,
+  "id": "rain-cabin",
+  "name": { "zh": "听雨小屋", "en": "Rain Cabin" },
+  "model": { "file": "cabin.glb", "centerXZ": true, "groundY": 0 },
+  "camera": { "position": [7, 5, 8], "target": [0, 1, 0], "fov": 35 },
+  "bounds": { "min": [-4, 0, -4], "max": [4, 4, 4] },
+  "defaultSpot": "door",
+  "spots": [{ "id": "door", "label": "门口", "position": [0, 0, 2] }]
+}</code></pre>
+      <p>安装后可在地图里手动摆放建筑。需要自定义动画或 GLSL 时，可添加 <code>adapter.js</code>。导入者需要检查脚本清单并明确授权。</p>
+      <p><a href="./SCENE-PACK-SDK.md">完整 Scene Pack SDK · GLB、点位与适配器</a></p>
+    </section>
+
+    <section id="world-packs">
+      <h2>World Packs · 一座可步行的小岛</h2>
+      <p>将以下内容保存为 <code>world.json</code>，从「世界地图与导入」预览。先用默认地台试走，再把 <code>terrain.glb</code> 放在清单旁，添加 <code>"model": { "file": "terrain.glb" }</code> 并调整地块和路点高度。</p>
+      <pre><code>{
+  "schemaVersion": 1,
+  "id": "cedar-isle",
+  "name": { "zh": "雪松岛", "en": "Cedar Isle" },
+  "ground": { "landY": 0, "slabHalf": 24, "defaultZone": "harbor" },
+  "districts": { "harbor": { "name": "雪松港", "color": "#789b86" } },
+  "plots": [
+    { "id": "C01", "zone": "harbor", "x": -6, "z": 0, "padY": 0, "padR": 4, "roadNode": "west" }
+  ],
+  "walkNodes": { "west": { "x": -6, "y": 0, "z": 6 }, "east": { "x": 6, "y": 0, "z": 6 } },
+  "walkEdges": [["west", "east"]]
+}</code></pre>
+      <p>地形可使用自包含 GLB 或带包内纹理的 glTF。建筑可以通过 <code>worldMap.plot</code> 指向 <code>{ "cedar-isle": "C01" }</code>。世界包也可通过 <code>render.adapter</code> 引用自定义 ESM，导入时需确认信任。</p>
+      <p><a href="./WORLD-PACK-SDK.md">完整 World Pack SDK · 地形、路网与自定义渲染</a></p>
+    </section>
+  </main>
+</body>
+</html>
