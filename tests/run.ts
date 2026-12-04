@@ -8479,3 +8479,200 @@ test('v0.5.1 在线资源库封面后台代拉内嵌：绕开 Coopanion CSP 外�
     rmSync(dataDir, { recursive: true, force: true })
   }
 })
+
+test('v0.5.2 全新安装启动采用 config.json 当前桌宠皮肤时初始化 outfitAtMs，不被更早历史换装事件覆盖', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'house-fresh-skin-mtime-'))
+  const botDir = join(tmp, 'bot')
+  const dataDir = join(botDir, 'data')
+  const petWebDir = join(tmp, 'pet-web')
+  mkdirSync(dataDir, { recursive: true })
+  makeFakePetWeb(petWebDir, true)
+  // Upgrade fake whale pack with presets deepseek-cape & shenshen-actions
+  writeFileSync(join(petWebDir, 'whale', 'figure.json'), JSON.stringify({
+    manifest: 2, api: 2, id: 'whale', version: '1.0.0', name: { zh: '小云', en: 'Whale' },
+    entry: 'figure.js', export: 'createWhale',
+    axes: [
+      { id: 'scheme', name: { zh: '配色' }, options: [{ id: 'deepseek', name: { zh: '深海' } }, { id: 'shenshen', name: { zh: '深深' } }] },
+      { id: 'outfit', name: { zh: '服装' }, options: [{ id: 'cape', name: { zh: '冬装' } }, { id: 'actions', name: { zh: '常服' } }] },
+    ],
+    presets: [
+      { id: 'deepseek-cape', name: { zh: '冬装' }, pick: { scheme: 'deepseek', outfit: 'cape' } },
+      { id: 'shenshen-actions', name: { zh: '深深' }, pick: { scheme: 'shenshen', outfit: 'actions' } },
+    ],
+  }))
+
+  const now = Date.now()
+  const configFile = join(botDir, 'config.json')
+  writeFileSync(configFile, JSON.stringify({
+    worlds: { 'desktop-pet': { skin: { figure: 'whale', scheme: 'deepseek-cape' } } },
+  }))
+  const cfgTime = new Date(now - 60_000)
+  utimesSync(configFile, cfgTime, cfgTime)
+  const cfgMtimeMs = statSync(configFile).mtimeMs
+
+  const historyEvents: EventEnvelope[] = [
+    {
+      cursor: 1,
+      source: 'desktop-pet',
+      type: 'desktop-pet.figure',
+      origin: 'internal',
+      ts: new Date(now - 300_000).toISOString(),
+      text: '换装为旧皮肤',
+      meta: { figure: { kind: 'changed', name: { id: 'whale' }, dress: { id: 'shenshen-actions' } } },
+    },
+  ]
+  const { host } = fakeHost({ events: historyEvents as unknown as Array<Record<string, unknown>> })
+  const world = new HouseWorld({
+    cfg: makeCfg({ houseDir: WEB_DIR, defaultOutfit: '', syncPetOutfit: true }),
+    dataDir,
+    botDir,
+    desktopPetWebDir: petWebDir,
+    timezone: TZ,
+    botName: '测试伙伴',
+  })
+  try {
+    try {
+      await world.start(host)
+      const snap = world.snapshotForTest().state
+      assert.equal(snap.outfit, 'whale')
+      assert.equal(snap.figureScheme, 'deepseek-cape')
+      assert.equal(snap.outfitAtMs, cfgMtimeMs)
+    } finally {
+      await world.stop()
+    }
+
+    // Verify a newer desktop-pet.figure event AFTER config.json mtime still applies on startup
+    const dataDirNewer = join(botDir, 'data-newer')
+    mkdirSync(dataDirNewer, { recursive: true })
+    const newerTs = now - 10_000
+    const { host: newerHost } = fakeHost({
+      events: [
+        ...historyEvents,
+        {
+          cursor: 2,
+          source: 'desktop-pet',
+          type: 'desktop-pet.figure',
+          origin: 'internal',
+          ts: new Date(newerTs).toISOString(),
+          text: '换装为更新皮肤',
+          meta: { figure: { kind: 'changed', name: { id: 'whale' }, dress: { id: 'shenshen-actions' } } },
+        },
+      ] as unknown as Array<Record<string, unknown>>,
+    })
+    const worldNewer = new HouseWorld({
+      cfg: makeCfg({ houseDir: WEB_DIR, defaultOutfit: '', syncPetOutfit: true }),
+      dataDir: dataDirNewer,
+      botDir,
+      desktopPetWebDir: petWebDir,
+      timezone: TZ,
+      botName: '测试伙伴',
+    })
+    try {
+      await worldNewer.start(newerHost)
+      const snap = worldNewer.snapshotForTest().state
+      assert.equal(snap.outfit, 'whale')
+      assert.equal(snap.figureScheme, 'shenshen-actions')
+      assert.equal(snap.outfitAtMs, newerTs)
+    } finally {
+      await worldNewer.stop()
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+})
+
+test('v0.5.2 自动扫描 desktopPetWebDir 新增内置桌宠（如 kitten）与商店简介纯文本排版', async () => {
+  const { resolveFigureThumbAsset } = await import('../src/figures.ts')
+  const { realpathSync } = await import('node:fs')
+  const tmp = mkdtempSync(join(tmpdir(), 'house-dynamic-builtin-figs-'))
+  const botDir = join(tmp, 'bot')
+  const dataDir = join(botDir, 'data')
+  const figuresDir = join(dataDir, 'figures')
+  const petWebDir = join(tmp, 'pet-web')
+  mkdirSync(figuresDir, { recursive: true })
+  makeFakePetWeb(petWebDir, true)
+
+  const writeBuiltIn = (id: string, zhName: string, exportName: string) => {
+    const dir = join(petWebDir, id)
+    mkdirSync(join(dir, 'thumbs'), { recursive: true })
+    writeFileSync(join(dir, 'figure.js'), `export function ${exportName}() {}\n`)
+    writeFileSync(join(dir, 'thumbs', 'default.png'), chatPng)
+    writeFileSync(join(dir, 'figure.json'), JSON.stringify({
+      manifest: 2, api: 2, id, version: '1.0.0', name: { zh: zhName, en: id },
+      entry: 'figure.js', export: exportName, thumb: 'thumbs/default.png', axes: [], presets: [],
+    }))
+  }
+  writeBuiltIn('kitten', '小猫', 'createKitten')
+  writeBuiltIn('alpha-pet', '阿尔法', 'createAlphaPet')
+
+  // Non-figure directories under petWebDir must be ignored cleanly (no problems & not exposed)
+  mkdirSync(join(petWebDir, 'assets'), { recursive: true })
+  writeFileSync(join(petWebDir, 'assets', 'ignored.png'), chatPng)
+  mkdirSync(join(petWebDir, 'broken-extra'), { recursive: true })
+  writeFileSync(join(petWebDir, 'broken-extra', 'figure.json'), '{bad json')
+
+  // User-installed figure shadowing discovered built-in kitten must be rejected as shadowing
+  mkdirSync(join(figuresDir, 'kitten'), { recursive: true })
+  writeFileSync(join(figuresDir, 'kitten', 'figure.js'), 'export function fake() {}\n')
+  writeFileSync(join(figuresDir, 'kitten', 'figure.json'), JSON.stringify({
+    manifest: 2, api: 2, id: 'kitten', version: '1.0.0', name: { zh: '山寨猫' },
+    entry: 'figure.js', export: 'fake', axes: [], presets: [],
+  }))
+
+  writeFileSync(join(botDir, 'config.json'), JSON.stringify({
+    worlds: { 'desktop-pet': { skin: { figure: 'kitten' } } },
+  }))
+
+  const scanned = scanSharedFigures({ figuresDir, webDir: petWebDir })
+  assert.deepEqual(scanned.figures.map(f => f.id), ['coo', 'whale', 'alpha-pet', 'kitten'])
+  assert.equal(scanned.figures.every(f => f.builtin), true)
+  assert.deepEqual(scanned.problems.map(p => p.id), ['kitten'])
+
+  // Thumb asset routing serves built-in kitten under /web and /figures, and blocks non-figure subtrees
+  const expectedThumb = realpathSync(join(petWebDir, 'kitten', 'thumbs', 'default.png'))
+  assert.equal(resolveFigureThumbAsset({ webDir: petWebDir, figuresDir }, '/web/kitten/thumbs/default.png'), expectedThumb)
+  assert.equal(resolveFigureThumbAsset({ webDir: petWebDir, figuresDir }, '/figures/kitten/thumbs/default.png'), expectedThumb)
+  assert.equal(resolveFigureThumbAsset({ webDir: petWebDir, figuresDir }, '/web/assets/ignored.png'), null)
+
+  const world = new HouseWorld({
+    cfg: makeCfg({ houseDir: WEB_DIR, defaultOutfit: '', syncPetOutfit: true }),
+    dataDir,
+    botDir,
+    desktopPetWebDir: petWebDir,
+    timezone: TZ,
+    botName: '小猫伙伴',
+  })
+  try {
+    await world.start(fakeHost().host)
+    assert.equal(world.snapshotForTest().state.outfit, 'kitten')
+    const baseUrl = world.snapshotForTest().url
+    const figsRes = await fetch(new URL('api/figures', baseUrl))
+    const figsJson = (await figsRes.json()) as { figures: Array<{ id: string; builtin: boolean }> }
+    assert.deepEqual(figsJson.figures.map(f => f.id), ['coo', 'whale', 'alpha-pet', 'kitten'])
+
+    const jsRes = await fetch(new URL('web/kitten/figure.js', baseUrl))
+    assert.equal(jsRes.status, 200)
+    assert.match(await jsRes.text(), /createKitten/)
+
+    const figAliasRes = await fetch(new URL('figures/kitten/figure.js', baseUrl))
+    assert.equal(figAliasRes.status, 200)
+
+    const frameRes = await fetch(new URL('world-figure-frame?pack=kitten', baseUrl), { headers: { Origin: 'null' } })
+    assert.equal(frameRes.status, 200)
+    assert.ok((frameRes.headers.get('content-security-policy') ?? '').includes('connect-src ' + baseUrl + 'web/kitten/;'))
+
+    const ignoredRes = await fetch(new URL('web/assets/ignored.png', baseUrl))
+    assert.equal(ignoredRes.status, 404)
+  } finally {
+    await world.stop()
+    rmSync(tmp, { recursive: true, force: true })
+  }
+
+  // Store locale descriptions must not leak raw markdown ** asterisks
+  const pkg = JSON.parse(readFileSync(join(resolve(WEB_DIR, '..'), 'package.json'), 'utf8')) as {
+    cortico: { locales: { zh: { description: string }; en: { description: string } } }
+  }
+  assert.doesNotMatch(pkg.cortico.locales.zh.description, /\*\*/)
+  assert.doesNotMatch(pkg.cortico.locales.en.description, /\*\*/)
+  assert.match(pkg.cortico.locales.zh.description, /• 开箱即住的 3D 微缩街区：/)
+})

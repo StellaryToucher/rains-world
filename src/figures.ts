@@ -7,8 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 export const PACK_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/
 const OPTION_RE = /^[a-z0-9]{1,24}$/
-const BUILT_INS = ['coo', 'whale']
-const WEB_MOUNTS = ['kit', ...BUILT_INS]
+const PREFERRED_BUILT_INS = ['coo', 'whale']
 
 export interface DesktopPetWebSearchOptions {
   explicit?: string
@@ -215,8 +214,50 @@ export function resolvePackAssetPath(figuresDir: string, id: string, rel: string
   return root ? resolveChild(root, rel) : null
 }
 
+function hasValidBuiltInPack(webDir: string, id: string): boolean {
+  if (!webDir || id === 'kit' || !PACK_ID_RE.test(id)) return false
+  try {
+    readPack(webDir, id, true)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function discoverBuiltInIds(webDir?: string): string[] {
+  if (!webDir || !existsSync(webDir)) return []
+  let entries
+  try {
+    entries = readdirSync(webDir, { withFileTypes: true })
+  } catch {
+    return []
+  }
+  const found: string[] = []
+  for (const d of entries) {
+    if (d.name.startsWith('.') || d.name === 'kit' || !PACK_ID_RE.test(d.name)) continue
+    if (!d.isDirectory() && !d.isSymbolicLink()) continue
+    if (hasValidBuiltInPack(webDir, d.name)) found.push(d.name)
+  }
+  found.sort((a, b) => {
+    const ai = PREFERRED_BUILT_INS.indexOf(a)
+    const bi = PREFERRED_BUILT_INS.indexOf(b)
+    if (ai >= 0 && bi >= 0) return ai - bi
+    if (ai >= 0) return -1
+    if (bi >= 0) return 1
+    return a.localeCompare(b)
+  })
+  return found
+}
+
+function isBuiltInWebSubtree(webDir: string | undefined, id: string): boolean {
+  if (!webDir || id === 'kit' || !PACK_ID_RE.test(id)) return false
+  if (PREFERRED_BUILT_INS.includes(id)) return Boolean(resolveMount(webDir, id))
+  return hasValidBuiltInPack(webDir, id)
+}
+
 export function resolveSharedWebPath(webDir: string, subtree: string, rel: string): string | null {
-  const root = WEB_MOUNTS.includes(subtree) && resolveMount(webDir, subtree)
+  const allowed = subtree === 'kit' || isBuiltInWebSubtree(webDir, subtree)
+  const root = allowed && resolveMount(webDir, subtree)
   return root ? resolveChild(root, rel) : null
 }
 
@@ -228,7 +269,7 @@ export function resolveFigureThumbAsset(mounts: { webDir?: string; figuresDir?: 
   const [, scope, id, rel] = match
   const extension = extname(rel).toLowerCase()
   if (!rasterExtensions.has(extension)) return null
-  const target = scope === 'web' || BUILT_INS.includes(id)
+  const target = scope === 'web' || isBuiltInWebSubtree(mounts.webDir, id)
     ? mounts.webDir && resolveSharedWebPath(mounts.webDir, id, rel)
     : mounts.figuresDir && resolvePackAssetPath(mounts.figuresDir, id, rel)
   return target && rasterExtensions.has(extname(target).toLowerCase()) ? target : null
@@ -344,15 +385,16 @@ export function scanInstalledFigures(figuresDir: string): InstalledFigurePack[] 
   try { return scan(figuresDir, installedIds(figuresDir), [], false).figures } catch { return [] }
 }
 export function scanBuiltInFigures(webDir: string): InstalledFigurePack[] {
-  return scan(webDir, BUILT_INS, [], true).figures
+  return scan(webDir, discoverBuiltInIds(webDir), [], true).figures
 }
 export function scanSharedFigures({ figuresDir, webDir }: { figuresDir?: string; webDir: string }): Catalog {
   const desktopPetAvailable = isDesktopPetWebDir(webDir)
-  const catalog = scan(webDir, BUILT_INS, [], true)
+  const builtIns = discoverBuiltInIds(webDir)
+  const catalog = scan(webDir, builtIns, [], true)
   catalog.desktopPetAvailable = desktopPetAvailable
   if (!figuresDir) return catalog
   try {
-    const installed = scan(figuresDir, installedIds(figuresDir), BUILT_INS, false)
+    const installed = scan(figuresDir, installedIds(figuresDir), builtIns, false)
     catalog.figures.push(...installed.figures)
     catalog.problems.push(...installed.problems)
   } catch {
@@ -461,7 +503,7 @@ export async function serveFigureRequest(req: IncomingMessage, res: ServerRespon
     file = resolveChild(opts.houseDir, isFrame ? 'world-figure-frame.html' : 'world-figure-frame.js')
   } else if (match) {
     const scope = match[1]!, id = match[2]!, rel = match[3]!
-    if (scope === 'web' || BUILT_INS.includes(id)) file = resolveSharedWebPath(opts.webDir, id, rel)
+    if (scope === 'web' || isBuiltInWebSubtree(opts.webDir, id)) file = resolveSharedWebPath(opts.webDir, id, rel)
     else if (opts.figuresDir) file = resolvePackAssetPath(opts.figuresDir, id, rel)
   }
   if (!file) {
@@ -475,7 +517,7 @@ export async function serveFigureRequest(req: IncomingMessage, res: ServerRespon
     const self = 'http://' + host + ':' + req.socket.localPort
     const id = new URLSearchParams((req.url ?? '').split('?')[1]).get('pack')
     const own = id && PACK_ID_RE.test(id)
-      ? self + (BUILT_INS.includes(id) ? '/web/' : '/figures/') + id + '/'
+      ? self + (isBuiltInWebSubtree(opts.webDir, id) ? '/web/' : '/figures/') + id + '/'
       : "'none'"
     const scriptAllow = own === "'none'"
       ? `${self}/world-figure-frame.js ${self}/web/kit/`

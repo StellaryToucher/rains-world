@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-house",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "description": "雨的世界（Rain's World）· 把你的桌宠伙伴带进「雨岸微缩町」3D 运河街区一起居住，支持室内剖视与第一人称散步。A cozy 3D world where your companion lives in Rainshore Town with cutaway interiors and first-person exploration.",
   "license": "MIT",
@@ -35,11 +35,11 @@
     "locales": {
       "zh": {
         "displayName": "雨的世界",
-        "description": "把你在 Coopanion 里选的角色与装扮，带进细雨运河旁的「雨岸微缩町」一起居住。\n\n- **开箱即住的 3D 微缩街区**：首发默认内置「雨岸微缩町」，涵盖双层和风住宅、露天桧木汤池、玻璃花房、木石拱桥、24 小时便利店、双层黑胶书咖与复古电车，安装启用就能立刻看到伙伴住进去。\n- **智能随伙伴剖切与昼夜氛围**：打开即自动聚焦伙伴，随位置智能切开所在建筑的墙面与屋顶；随时切换智能剖切、完整外观、全镇剖视、楼层、白天/黄昏/夜晚与晴雨天气。\n- **第一人称亲身逛街与面对面聊天**：一键切入第一人称，用 WASD 走过石桥、逛街进屋，还能在 3D 画面里直接打开对话窗和伙伴聊天。\n- **桌宠联动、自主生活与看图感知**：开启自主走动后，伙伴会在 24 个生活点位间自然活动、换装、冒泡，并与桌面桌宠的坐下/睡觉/起身姿态自然联动，也能睁眼查看自己身处的实时 3D 画面。\n- **自由扩展更多风格世界与房子**：在「世界与房子」页直接拖入本地 .zip 压缩包即可自动识别安装；预览图中的雪顶木屋、植物园宅邸、悬崖庭院及大型城市世界也将作为拓展世界包陆续上架。\n\n全部角色数据与存档均保留在本机，支持在设置中一键切回纯观景模式。"
+        "description": "把你在 Coopanion 里选的角色与装扮，带进细雨运河旁的「雨岸微缩町」一起居住。\n\n• 开箱即住的 3D 微缩街区：首发默认内置「雨岸微缩町」，涵盖双层和风住宅、露天桧木汤池、玻璃花房、木石拱桥、24 小时便利店、双层黑胶书咖与复古电车，安装启用就能立刻看到伙伴住进去。\n• 智能随伙伴剖切与昼夜氛围：打开即自动聚焦伙伴，随位置智能切开所在建筑的墙面与屋顶；随时切换智能剖切、完整外观、全镇剖视、楼层、白天/黄昏/夜晚与晴雨天气。\n• 第一人称亲身逛街与面对面聊天：一键切入第一人称，用 WASD 走过石桥、逛街进屋，还能在 3D 画面里直接打开对话窗和伙伴聊天。\n• 桌宠联动、自主生活与看图感知：开启自主走动后，伙伴会在 24 个生活点位间自然活动、换装、冒泡，并与桌面桌宠的坐下/睡觉/起身姿态自然联动，也能睁眼查看自己身处的实时 3D 画面。\n• 自由扩展更多风格世界与房子：在「世界与房子」页直接拖入本地 .zip 压缩包即可自动识别安装；预览图中的雪顶木屋、植物园宅邸、悬崖庭院及大型城市世界也将作为拓展世界包陆续上架。\n\n全部角色数据与存档均保留在本机，支持在设置中一键切回纯观景模式。"
       },
       "en": {
         "displayName": "Rain's World",
-        "description": "Bring your Coopanion character and outfits into Rainshore Town, a cozy 3D canal-side miniature town.\n\n- **Ready-to-live 3D neighborhood**: Ships with Rainshore Town built in — featuring a two-story Japanese-style home, outdoor cypress bath, glass conservatory, stone arch bridge, 24h shop, two-story vinyl cafe, and glowing tram.\n- **Smart cutaway & atmosphere**: Auto-focuses on your companion and cleanly opens the building they are in; switch anytime between smart cutaway, full exterior, whole-town cutaway, floors, time of day, and light rain.\n- **First-person walking & live chat**: Step inside in first person (WASD) to cross the bridge, visit every room, and chat face-to-face with your companion right inside the 3D view.\n- **Desktop Pet sync & autonomous living**: When enabled, your companion roams 24 spots, changes outfits, shows 3D bubbles, mirrors Desktop Pet sit/sleep/wake postures, and can capture live views of their surroundings.\n- **Expandable worlds & houses**: Drop any local world or house .zip into the unified Worlds & Houses panel for automatic detection and installation. Additional themed worlds and larger city worlds shown in the gallery will roll out progressively as expansion packs.\n\nAll companion data stays local, with an optional view-only mode in settings."
+        "description": "Bring your Coopanion character and outfits into Rainshore Town, a cozy 3D canal-side miniature town.\n\n• Ready-to-live 3D neighborhood: Ships with Rainshore Town built in — featuring a two-story Japanese-style home, outdoor cypress bath, glass conservatory, stone arch bridge, 24h shop, two-story vinyl cafe, and glowing tram.\n• Smart cutaway & atmosphere: Auto-focuses on your companion and cleanly opens the building they are in; switch anytime between smart cutaway, full exterior, whole-town cutaway, floors, time of day, and light rain.\n• First-person walking & live chat: Step inside in first person (WASD) to cross the bridge, visit every room, and chat face-to-face with your companion right inside the 3D view.\n• Desktop Pet sync & autonomous living: When enabled, your companion roams 24 spots, changes outfits, shows 3D bubbles, mirrors Desktop Pet sit/sleep/wake postures, and can capture live views of their surroundings.\n• Expandable worlds & houses: Drop any local world or house .zip into the unified Worlds & Houses panel for automatic detection and installation. Additional themed worlds and larger city worlds shown in the gallery will roll out progressively as expansion packs.\n\nAll companion data stays local, with an optional view-only mode in settings."
       }
     },
     "icon": "assets/icon.png",

@@ -1386,14 +1386,19 @@ export class HouseWorld implements World {
         this.lastObservedDesktopSkinKey = `${initialDesktopSkin.selection.outfit}:${initialDesktopSkin.selection.scheme ?? ''}`
       }
     }
+    const configuredDefaultLook = resolveOutfitSelection(this.cfg.defaultOutfit, dynamicFigures)
+    const adoptedInitialDesktopSkin = !configuredDefaultLook && this.cfg.syncPetOutfit && Boolean(initialDesktopSkin?.selection)
     const defaultLook =
-      resolveOutfitSelection(this.cfg.defaultOutfit, dynamicFigures) ??
-      (this.cfg.syncPetOutfit ? initialDesktopSkin?.selection ?? null : null) ??
+      configuredDefaultLook ??
+      (adoptedInitialDesktopSkin ? initialDesktopSkin!.selection : null) ??
       resolveOutfitSelection('coo', dynamicFigures) ??
       (dynamicFigures[0] ? { outfit: dynamicFigures[0].outfitId, scheme: dynamicFigures[0].defaultScheme } : null)
     if (defaultLook) {
       this.state.outfit = defaultLook.outfit
       this.state.figureScheme = defaultLook.scheme
+      if (adoptedInitialDesktopSkin && initialDesktopSkin && Number.isFinite(initialDesktopSkin.mtimeMs)) {
+        this.state.outfitAtMs = initialDesktopSkin.mtimeMs
+      }
     }
     recoverInterruptedWorldInstalls(this.installWorldsDir(), this.trustedWorldsFile)
     this.loadPersisted(dynamicFigures)
