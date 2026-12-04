@@ -5,7 +5,7 @@
     {
       "id": "alpine-timber-lodge",
       "kind": "world",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": {
         "zh": "云杉雪顶木屋驿站",
         "en": "Spruce Peak Alpine Lodge"
@@ -15,13 +15,13 @@
         "en": "Snowy Nordic timber chalet with a red alpine cable car, stone creek bridge, steaming cedar hot spring, brick bakery, and stargazing campfire."
       },
       "cover": "covers/alpine-timber-lodge.jpg",
-      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/alpine-timber-lodge.zip",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1.1/alpine-timber-lodge.zip",
       "mirrors": [
-        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/alpine-timber-lodge.zip",
-        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/alpine-timber-lodge.zip"
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/alpine-timber-lodge.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/alpine-timber-lodge.zip"
       ],
-      "sizeBytes": 331853,
-      "sha256": "7e1a6092335397cd4c672cec8149a53c9b21ce6c6ecad3a79b365d30f12a4f13",
+      "sizeBytes": 331473,
+      "sha256": "0bc6c9fec0381df3ed9b2d83e76b0c2a0ab7b5fac2a4eaff6082c67e6dfe69e2",
       "spotCount": 22,
       "plotCount": 0,
       "districtCount": 3,
@@ -31,7 +31,7 @@
     {
       "id": "emerald-conservatory",
       "kind": "world",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": {
         "zh": "翡翠穹顶植物园宅邸",
         "en": "Emerald Glasshouse Manor"
@@ -41,13 +41,13 @@
         "en": "Victorian brick manor connected to an emerald glasshouse conservatory, fireplace library, copper observatory, lily pond bridge, and waterwheel apothecary."
       },
       "cover": "covers/emerald-conservatory.jpg",
-      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/emerald-conservatory.zip",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1.1/emerald-conservatory.zip",
       "mirrors": [
-        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/emerald-conservatory.zip",
-        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/emerald-conservatory.zip"
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/emerald-conservatory.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/emerald-conservatory.zip"
       ],
-      "sizeBytes": 308454,
-      "sha256": "b6f52ae1c7238a718641e3fd14ec7117d70f572e42661c5ed5c49d93b4df0098",
+      "sizeBytes": 308014,
+      "sha256": "ebacaf52d6a90f5de22e7d9d053df73d90fe028bd1942b8598e217b91f081e14",
       "spotCount": 23,
       "plotCount": 0,
       "districtCount": 3,
@@ -57,7 +57,7 @@
     {
       "id": "saffron-courtyard",
       "kind": "world",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": {
         "zh": "藏红花悬崖庭院",
         "en": "Saffron Cliff Courtyard"
@@ -67,13 +67,13 @@
         "en": "Three-tiered cliffside courtyard with a white-and-blue villa, bougainvillea pergola, mosaic fountain plaza, pottery studio, tea house, and harbor sailboat."
       },
       "cover": "covers/saffron-courtyard.jpg",
-      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1/saffron-courtyard.zip",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1.1/saffron-courtyard.zip",
       "mirrors": [
-        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/saffron-courtyard.zip",
-        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1/catalog/packs/saffron-courtyard.zip"
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/saffron-courtyard.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/saffron-courtyard.zip"
       ],
-      "sizeBytes": 305947,
-      "sha256": "408abf841dc51c21c254dcde867180871820ffc077f3012cc754ca4798ec762b",
+      "sizeBytes": 305182,
+      "sha256": "0ce1a32e3569104fe1b7667ff05ba45d09c31eeb4a0e631e37d824dd388d436e",
       "spotCount": 21,
       "plotCount": 0,
       "districtCount": 3,

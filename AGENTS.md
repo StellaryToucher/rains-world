@@ -60,4 +60,8 @@
 2. 在 `CHANGELOG.md` 顶部新增对应 `## <版本号>` 小节；
 3. 完整执行第 2 节全部构建、自描述生成、官方体检与测试；
 4. 用 `npm pack --dry-run` 确认打包文件清单与体积干净无冗余；
-5. **经作者明确确认后**，执行 `npm publish` 与 `git push`。
+5. **经作者明确确认后**，执行 `npm publish`、`git push` 并创建对应的 `v<版本号>` GitHub Release；
+6. 确认新版本已在 npm 生效，**再征得作者同意后**，向 `Pal-AI-Lab/cortico-extensions` 提交一条官方自助同步 Issue，触发拓展市场立即同步新版本与封面图标：
+   ```bash
+   gh issue create --repo Pal-AI-Lab/cortico-extensions --title "[sync] cortico-world-house" --body "package: cortico-world-house"
+   ```
