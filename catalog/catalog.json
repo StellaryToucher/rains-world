@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-05",
   "worlds": [
     {
       "id": "alpine-timber-lodge",
@@ -57,7 +57,7 @@
     {
       "id": "saffron-courtyard",
       "kind": "world",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "name": {
         "zh": "藏红花悬崖庭院",
         "en": "Saffron Cliff Courtyard"
@@ -67,16 +67,120 @@
         "en": "Three-tiered cliffside courtyard with a white-and-blue villa, bougainvillea pergola, mosaic fountain plaza, pottery studio, tea house, and harbor sailboat."
       },
       "cover": "covers/saffron-courtyard.jpg",
-      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v1.1/saffron-courtyard.zip",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v2/saffron-courtyard.zip",
       "mirrors": [
-        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/saffron-courtyard.zip",
-        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v1.1/catalog/packs/saffron-courtyard.zip"
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/saffron-courtyard.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/saffron-courtyard.zip"
       ],
-      "sizeBytes": 305182,
-      "sha256": "0ce1a32e3569104fe1b7667ff05ba45d09c31eeb4a0e631e37d824dd388d436e",
+      "sizeBytes": 307219,
+      "sha256": "ed840bb47842f197e759654f82a0ac3de7584f4ee76093165b5d6a6690b1c79e",
       "spotCount": 21,
       "plotCount": 0,
       "districtCount": 3,
+      "liveable": true,
+      "hasScripts": true
+    },
+    {
+      "id": "lantern-canal",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "灯影水巷",
+        "en": "Lantern Canal"
+      },
+      "summary": {
+        "zh": "深秋江南墨翠古运河、马头墙临水合院书斋、莲花河灯与乌篷船、花灯油纸伞铺、苏面茶肆与双檐六角秋亭，开箱即住。",
+        "en": "Autumn Jiangnan canal town with white horse-head walls, a waterside courtyard study, lotus lanterns, awning boat, lantern-umbrella shop, noodle teahouse, and autumn pavilion."
+      },
+      "cover": "covers/lantern-canal.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v2/lantern-canal.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/lantern-canal.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/lantern-canal.zip"
+      ],
+      "sizeBytes": 251973,
+      "sha256": "a226c207d38b9c2034c55f453e9f11f730b5c0d5577dd8603994a4de755b49a1",
+      "spotCount": 38,
+      "plotCount": 0,
+      "districtCount": 5,
+      "liveable": true,
+      "hasScripts": true
+    },
+    {
+      "id": "amber-oasis",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "琥珀绿洲城",
+        "en": "Amber Oasis"
+      },
+      "summary": {
+        "zh": "丝路沙漠星夜绿洲古城、里亚德拼花庭院宅邸与铜穹观星露台、黄铜星灯琥珀集市、驼铃茶驿与翡翠椰林泉池，开箱即住。",
+        "en": "Starry Silk Road oasis town with a mosaic riad courtyard, copper-dome stargazing terrace, brass-lantern bazaar, camel-bell teahouse, and palm-fringed emerald pool."
+      },
+      "cover": "covers/amber-oasis.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v2/amber-oasis.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/amber-oasis.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/amber-oasis.zip"
+      ],
+      "sizeBytes": 265190,
+      "sha256": "66d5d8cb2510fb53a6a62a31800fa5619f772bbb48c2c19bf2495ecba94406f7",
+      "spotCount": 35,
+      "plotCount": 0,
+      "districtCount": 5,
+      "liveable": true,
+      "hasScripts": true
+    },
+    {
+      "id": "starlight-observatory",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "星光天象谷",
+        "en": "Starlight Observatory"
+      },
+      "summary": {
+        "zh": "欧陆蒸汽幻想山顶观星小镇、铜绿穹顶天文塔与黄铜望远镜、水镜浑仪喷泉广场、齿轮钟表铺、彩玻花房茶馆与复古缆车站，开箱即住。",
+        "en": "Hilltop steampunk observatory town with a verdigris telescope dome, brass armillary fountain plaza, clockwork shop, stained-glass tea conservatory, and vintage funicular."
+      },
+      "cover": "covers/starlight-observatory.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v2/starlight-observatory.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/starlight-observatory.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/starlight-observatory.zip"
+      ],
+      "sizeBytes": 349939,
+      "sha256": "d6142ddab0fa7053dfca7eb9c72f7aeee6944e71fd651e0b952a6d306afac606",
+      "spotCount": 34,
+      "plotCount": 0,
+      "districtCount": 4,
+      "liveable": true,
+      "hasScripts": true
+    },
+    {
+      "id": "snowpine-hollow",
+      "kind": "world",
+      "version": "1.0.0",
+      "name": {
+        "zh": "雪松小镇",
+        "en": "Snowpine Hollow"
+      },
+      "summary": {
+        "zh": "冬夜山间北欧双层微缩小镇、炭化木壁炉山屋与木桶温泉桑拿、暖光面包咖啡街、圣诞树钟塔广场、溜冰湖与红皮山地小火车，开箱即住。",
+        "en": "Snowy Nordic mountain town with a charred-timber hearth chalet, barrel sauna and hot tub, warm bakery street, Christmas-tree clock square, skating pond, and red mountain train."
+      },
+      "cover": "covers/snowpine-hollow.jpg",
+      "url": "https://github.com/StellaryToucher/rains-world/releases/download/packs-v2/snowpine-hollow.zip",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/snowpine-hollow.zip",
+        "https://fastly.jsdelivr.net/gh/StellaryToucher/rains-world@packs-v2/catalog/packs/snowpine-hollow.zip"
+      ],
+      "sizeBytes": 259266,
+      "sha256": "2d91690d13b450b0c2bffcdbee76afce6ab3a740f0cfdeff71e0187efa849161",
+      "spotCount": 34,
+      "plotCount": 0,
+      "districtCount": 5,
       "liveable": true,
       "hasScripts": true
     }
