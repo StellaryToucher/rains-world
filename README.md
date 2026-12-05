@@ -6,7 +6,7 @@
 
 你可以随时旋转、拉近镜头，看伙伴在客厅暖桌、二楼卧室、露天桧木汤池或街角咖啡馆里自由活动；也可以一键切进第一人称，跨过木石拱桥、走进屋里和伙伴面对面聊几句。更可以通过世界包，随时搬进雪山木屋、植物园庄园、海崖庭院等不同风格的 3D 世界。
 
-[更新日志](./CHANGELOG.md) · [在线世界货架](./catalog/README.md) · [反馈问题](https://github.com/StellaryToucher/rains-world/issues) · [npm 扩展包](https://www.npmjs.com/package/cortico-world-house)
+[更新日志](./CHANGELOG.md) · [在线世界货架](./catalog/README.md) · [反馈问题](https://github.com/StellaryToucher/rains-world/issues) · [npm 扩展包](https://www.npmjs.com/package/cortico-world-house) · 交流 QQ 群：`541693645`
 
 ---
 
@@ -111,6 +111,13 @@
   - **现实天气同步默认关闭**；手动开启后每 30 分钟查询一次公开天气接口（填城市走 `open-meteo.com`，留空按出口网络走 `wttr.in`，随时可关）。
   - **在线世界与房子资源库**默认指向本仓库公开清单（`StellaryToucher/rains-world/catalog/catalog.json`，并附带 jsDelivr 公开加速镜像回退）；仅在用户打开「世界与房子」页或手动点击刷新时按需拉取只读清单，后台不定时轮询。
 - **第三方包安全审核**：导入含自定义 3D 渲染效果的外部世界或房子包时，仅在浏览器画面内渲染、不进入 Core 进程，且会列出效果文件清单、核对 SHA-256 完整性并由用户明确勾选信任后才会启用。
+
+---
+
+## 交流与反馈
+
+- 遇到 Bug 或有功能建议，欢迎在 [GitHub Issues](https://github.com/StellaryToucher/rains-world/issues) 提交反馈。
+- 想日常交流、提建议或一起讨论制作世界包，欢迎加入本插件的玩家交流 QQ 群：**`541693645`**（第三方扩展作者交流群，非 Coopanion 官方群）。
 
 ---
 
